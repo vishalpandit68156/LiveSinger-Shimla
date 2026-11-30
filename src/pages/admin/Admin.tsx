@@ -213,6 +213,7 @@ export function AdminSingerDetail({ id }: { id: string }) {
         </div>
       </div>
 
+      <div className="h-20 md:hidden" aria-hidden />
       <div className="fixed inset-x-0 bottom-[58px] z-30 border-t border-line bg-white md:static md:mt-5 md:border-0 md:bg-transparent">
         <div className="flex gap-3 px-4 py-3 md:px-0">
           {s.status !== 'approved' && <><button onClick={() => setSheet('reject')} className="btn btn-outline flex-1 md:flex-none">Request changes</button><button onClick={() => setSheet('approve')} className="btn btn-primary flex-1 md:flex-none"><Check size={18} /> Approve</button></>}
