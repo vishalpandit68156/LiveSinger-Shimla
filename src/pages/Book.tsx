@@ -74,7 +74,7 @@ export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
 
         <div className="card sheet-in mt-3 grid gap-4 p-5" key={at}>
           {at === 0 && <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 min-[420px]:grid-cols-2">
               <Field label="Date" error={errs.date}><input type="date" min={today} value={f.date} onChange={set('date')} className="field" aria-invalid={!!errs.date} /></Field>
               <Field label="Start time"><input type="time" value={f.time} onChange={set('time')} className="field" /></Field>
             </div>

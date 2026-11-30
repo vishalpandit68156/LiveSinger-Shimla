@@ -58,10 +58,12 @@ export default function Dashboard({ tab }: { tab: string }) {
 /* ───────── Home ───────── */
 function StatusCard({ s }: { s: Singer }) {
   if (s.status === 'approved') return (
-    <div className="card flex flex-wrap items-center gap-4 border-green/25 bg-mint/60 p-5">
-      <CheckCircle2 size={28} className="shrink-0 text-green" />
-      <div className="min-w-[200px] flex-1"><b className="text-[17px]">Your page is live</b><p className="text-sm text-ink/70">Clients can find and book you. Keep your photos and stories fresh.</p></div>
-      <Link to={paths.singer(s.slug)} className="btn btn-outline btn-sm">View my page</Link>
+    <div className="card flex flex-col gap-4 border-green/25 bg-mint/60 p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-1 items-start gap-3 sm:items-center">
+        <CheckCircle2 size={28} className="shrink-0 text-green" />
+        <div className="min-w-0"><b className="text-[17px]">Your page is live</b><p className="text-sm text-ink/70">Clients can find and book you. Keep your photos and stories fresh.</p></div>
+      </div>
+      <Link to={paths.singer(s.slug)} className="btn btn-outline btn-sm shrink-0 self-start sm:self-auto">View my page</Link>
     </div>
   )
   if (s.status === 'rejected' || s.status === 'suspended') return (
@@ -152,9 +154,9 @@ function GigRow({ g }: { g: SingerBooking }) {
         <span className="text-[11px] font-bold uppercase text-green-dark">{d.toLocaleDateString('en-IN', { month: 'short' })}</span>
         <span className="text-xl font-extrabold">{d.getDate()}</span>
       </div>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <b className="block truncate text-[15px]">{g.eventType} · {g.packageName}</b>
-        <span className="flex items-center gap-1 truncate text-sm muted"><MapPin size={13} className="shrink-0" />{g.venue} · {g.startTime.slice(0, 5)}</span>
+        <span className="flex items-center gap-1 text-sm muted"><MapPin size={13} className="shrink-0" /><span className="truncate">{g.venue} · {g.startTime.slice(0, 5)}</span></span>
       </div>
       <div className="text-right"><b className="block text-[15px]">{inr(g.payout)}</b><span className={`badge ${badge[0]}`}>{badge[1]}</span></div>
     </div>
@@ -190,7 +192,7 @@ function ProfileTab({ s, p }: { s: Singer; p: SingerPrivate }) {
       <div className="grid h-fit gap-3">
         <div className="card overflow-hidden">
           <div className="relative"><Photo src={s.cover || s.gallery[0]?.url} alt="" name={s.stageName} className="aspect-[16/9] w-full" /><span className="badge absolute left-3 top-3 bg-white/95 text-ink">How clients see you</span></div>
-          <div className="-mt-9 px-4 pb-4">
+          <div className="relative -mt-9 px-4 pb-4">
             <Photo src={s.avatar} alt="" name={s.stageName} className="size-[72px] rounded-full border-4 border-white" />
             <h2 className="mt-1 flex items-center gap-1.5 text-lg font-bold">{s.stageName} {s.verified && <Verified />}</h2>
             <p className="text-sm muted">{s.tagline || 'Add a one-line intro in “About you”'}</p>

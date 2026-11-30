@@ -14,7 +14,7 @@ export function SingerCard({ s, i = 0 }: { s: Singer; i?: number }) {
       </div>
       <div className="flex-1 p-3.5 sm:p-4">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="flex items-center gap-1.5 text-[16px] font-bold sm:text-[17px]">{s.stageName} {s.verified && <Verified />}</h3>
+          <h3 className="min-w-0 text-[16px] font-bold leading-snug sm:text-[17px]">{s.stageName}{s.verified && <span className="ml-1.5 inline-block align-[-2px]"><Verified /></span>}</h3>
           {s.reviewCount > 0 && <span className="flex shrink-0 items-center gap-1 text-sm font-semibold"><Star size={14} className="fill-amber-400 text-amber-400" />{s.rating.toFixed(1)}<span className="font-normal muted">({s.reviewCount})</span></span>}
         </div>
         <p className="mt-0.5 line-clamp-1 text-sm muted">{s.genres.slice(0, 3).join(' · ')}</p>

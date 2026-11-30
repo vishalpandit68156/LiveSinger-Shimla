@@ -49,7 +49,7 @@ export default function SingerPage({ s }: { s: Singer }) {
 
       <div className="wrap grid gap-8 lg:grid-cols-[1fr_360px]">
         <div>
-          <div className="-mt-12 flex items-end gap-4 px-2 sm:-mt-16">
+          <div className="relative z-10 -mt-12 flex items-end gap-4 px-2 sm:-mt-16">
             <button onClick={() => s.stories.length && setStory(0)} className={`${s.stories.length ? 'ring-story' : ''} shrink-0 rounded-full bg-white p-1`} aria-label={s.stories.length ? 'View stories' : s.stageName}>
               <Photo src={s.avatar} alt={s.stageName} name={s.stageName} className="size-24 rounded-full border-4 border-white sm:size-32" />
             </button>
