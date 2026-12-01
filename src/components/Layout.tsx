@@ -96,7 +96,7 @@ export function Footer() {
         <div className="sm:col-span-2 md:col-span-1">
           <Logo />
           <p className="mt-3 text-sm muted">Book verified live singers, bands and Sufi acts in Shimla for hotels, weddings and events.</p>
-          <p className="mt-3 text-sm muted">{SITE_EMAIL}</p>
+          <p className="mt-3 text-sm muted"><a href={`mailto:${SITE_EMAIL}`} className="hover:text-ink">{SITE_EMAIL}</a></p>
         </div>
         <div>
           <h3 className="text-sm font-bold">Popular searches</h3>

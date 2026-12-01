@@ -7,6 +7,7 @@ import type { EventType, Singer } from '../data/types'
 import { repo } from '../lib/repo'
 import { Link, paths } from '../lib/router'
 import { Seo } from '../lib/seo'
+import { SITE_EMAIL } from '../lib/site'
 
 const STEPS = ['Event', 'Package', 'Your details', 'Review']
 const phoneOk = (p: string) => /^[6-9]\d{9}$/.test(p)
@@ -54,6 +55,7 @@ export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
           <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-mint text-xs font-bold text-green-dark">2</span>You get a secure link on {f.phone} to pay the {inr(adv)} advance.</li>
           <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-mint text-xs font-bold text-green-dark">3</span>Your date is locked. Pay {inr(p.price - adv)} after the show.</li>
         </ol>
+        <p className="mt-5 text-sm muted">Questions? Email <a href={`mailto:${SITE_EMAIL}`} className="font-semibold text-green-dark">{SITE_EMAIL}</a></p>
         <Link to={paths.singers} className="btn btn-outline mt-6 w-full">Browse more singers</Link>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect } from 'react'
-import { KEYWORDS, SITE_NAME, SITE_URL } from './site'
+import { KEYWORDS, SITE_EMAIL, SITE_NAME, SITE_URL } from './site'
 
 export type SeoData = { title: string; description: string; path: string; image?: string; jsonLd?: object[]; noindex?: boolean; type?: 'website' | 'article'; keywords?: string[] }
 // During prerender the page writes its tags here; in the browser we update <head> directly.
@@ -44,7 +44,7 @@ export function headHtml(d: SeoData) {
 }
 
 export const orgLd = () => ({
-  '@context': 'https://schema.org', '@type': 'EntertainmentBusiness', name: SITE_NAME, url: SITE_URL,
+  '@context': 'https://schema.org', '@type': 'EntertainmentBusiness', name: SITE_NAME, url: SITE_URL, email: SITE_EMAIL,
   description: 'Book verified live singers and bands in Shimla for hotels, weddings and events.',
   areaServed: ['Shimla', 'Kufri', 'Mashobra', 'Chail', 'Naldehra', 'Narkanda'],
   address: { '@type': 'PostalAddress', addressLocality: 'Shimla', addressRegion: 'Himachal Pradesh', addressCountry: 'IN' },

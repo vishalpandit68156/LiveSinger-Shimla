@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { ADVANCE_PCT, FAQ } from '../data/catalog'
 import { Link, paths } from '../lib/router'
 import { faqLd, Seo } from '../lib/seo'
+import { SITE_EMAIL } from '../lib/site'
 
 export function HowItWorks() {
   return (
@@ -23,7 +24,8 @@ export function HowItWorks() {
       </ul>
       <h2 className="mt-12 text-2xl font-bold">Frequently asked questions</h2>
       <div className="mt-4 grid gap-3">{FAQ.map((f) => <div key={f.q} className="card p-5"><h3 className="font-bold">{f.q}</h3><p className="mt-1 muted">{f.a}</p></div>)}</div>
-      <Link to={paths.singers} className="btn btn-primary mt-8">Find a singer</Link>
+      <p className="mt-8 muted">Still have a question? Email us at <a href={`mailto:${SITE_EMAIL}`} className="font-semibold text-green-dark">{SITE_EMAIL}</a>.</p>
+      <Link to={paths.singers} className="btn btn-primary mt-6">Find a singer</Link>
     </div>
   )
 }
