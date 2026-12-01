@@ -3,6 +3,8 @@ import type { Activity, Booking, EmailLog, Feedback, PerformerType, Review, Sing
 export type BasicRegistration = {
   fullName: string; stageName: string; phone: string; whatsappSame: boolean; whatsapp: string
   instagram: string; performerType: PerformerType; city: string; photo?: File | null
+  /** Works without login: the profile links to the login with this email later. */
+  email: string
 }
 export type BookingInput = Omit<Booking, 'id' | 'code' | 'paymentStatus' | 'status' | 'createdAt'>
 export type AdminSinger = { singer: Singer; priv: SingerPrivate | null; emails: EmailLog[] }
@@ -16,7 +18,7 @@ export interface Repo {
   trackView(singerId: string): void
   // singer (logged in)
   mine(): Promise<{ singer: Singer; priv: SingerPrivate } | null>
-  register(b: BasicRegistration): Promise<Singer>
+  register(b: BasicRegistration): Promise<{ slug: string }>
   updateMine(patch: Partial<Singer>, priv?: Partial<SingerPrivate>): Promise<Singer>
   upload(file: File, folder: 'avatar' | 'gallery' | 'story' | 'id'): Promise<string>
   sendFeedback(f: { rating: number; message: string }): Promise<void>

@@ -1,7 +1,6 @@
 import type { Activity, Booking, Feedback, Review, Singer, SingerBooking, SingerPrivate } from '../../data/types'
 import { compressImage } from '../image'
 import { sb } from '../supabase'
-import { slugify } from './demo'
 import type { Repo } from './types'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -45,16 +44,18 @@ export const supabaseRepo: Repo = {
   },
   async mine() {
     const u = await userId()
+    await sb!.rpc('claim_singer_profile') // links a profile made before login (same email)
     const r = must(await sb!.from('singers').select(SEL + ', singer_private(*)').eq('user_id', u.id).maybeSingle()) as Row | null
     if (!r) return null
     return { singer: toSinger(r), priv: toPriv(one(r.singer_private))! }
   },
   async register(b) {
-    const u = await userId()
-    const avatar = b.photo ? await this.upload(b.photo, 'avatar') : null
-    const r = must(await sb!.from('singers').insert({ user_id: u.id, slug: slugify(b.stageName || b.fullName), stage_name: (b.stageName || b.fullName).trim(), performer_type: b.performerType, city: b.city || 'Shimla', instagram: b.instagram || null, avatar_url: avatar }).select(SEL).single()) as Row
-    must(await sb!.from('singer_private').insert({ singer_id: r.id, full_name: b.fullName.trim(), email: u.email, phone: b.phone, whatsapp: b.whatsappSame ? b.phone : b.whatsapp || null }))
-    return toSinger(r)
+    const avatar = b.photo ? await this.upload(b.photo, 'avatar').catch(() => null) : null
+    const slug = must(await sb!.rpc('apply_as_singer', {
+      p_full_name: b.fullName.trim(), p_stage_name: b.stageName.trim(), p_performer_type: b.performerType, p_city: b.city, p_instagram: b.instagram,
+      p_email: b.email.trim().toLowerCase(), p_phone: b.phone, p_whatsapp: b.whatsappSame ? b.phone : b.whatsapp, p_avatar_url: avatar,
+    })) as string
+    return { slug }
   },
   async updateMine(patch, priv) {
     const m = await this.mine(); if (!m) throw new Error('No profile yet')
@@ -84,12 +85,14 @@ export const supabaseRepo: Repo = {
     return (await this.mine())!.singer
   },
   async upload(file, folder) {
-    const u = await userId()
+    const { data } = await sb!.auth.getUser()
+    if (!data.user && folder !== 'avatar') throw new Error('Please log in first')
+    const owner = data.user ? data.user.id : 'applications' // signup photo before login
     const isImg = file.type.startsWith('image/')
     const body = isImg ? await compressImage(file, folder === 'avatar' ? 600 : 1600) : file
     const bucket = folder === 'id' ? 'singer-private' : 'singer-media'
     const ext = body.type === 'image/webp' ? 'webp' : (file.name.split('.').pop() || 'bin').toLowerCase()
-    const path = `${u.id}/${folder}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`
+    const path = `${owner}/${folder}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`
     must(await sb!.storage.from(bucket).upload(path, body, { contentType: body.type || file.type, cacheControl: '31536000' }))
     return bucket === 'singer-private' ? path : sb!.storage.from(bucket).getPublicUrl(path).data.publicUrl
   },

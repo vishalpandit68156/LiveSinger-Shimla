@@ -49,18 +49,18 @@ export const demoRepo: Repo = {
   },
   async register(b) {
     await wait(400)
-    const s = demoSession.get(); if (!s) throw new Error('Please log in first')
+    const email = b.email.trim().toLowerCase()
     const db = load()
-    if (db.priv.some((p) => p.email === s.email)) throw new Error('A profile already exists for this email')
+    if (db.priv.some((p) => p.email.toLowerCase() === email)) throw new Error('A singer profile already exists for this email. Please log in.')
     const id = uid()
     let slug = slugify(b.stageName || b.fullName); let n = 1
     while (db.singers.some((x) => x.slug === slug)) slug = slugify(b.stageName || b.fullName) + '-' + ++n
     const avatar = b.photo ? await blobToDataUrl(await compressImage(b.photo, 500, 0.8)) : ''
     const singer: Singer = { id, slug, stageName: (b.stageName || b.fullName).trim(), performerType: b.performerType, tagline: '', city: b.city || 'Shimla', genres: [], languages: [], eventTypes: [], bio: '', experienceYears: 0, avatar, cover: '', packages: [], gallery: [], stories: [], instagram: b.instagram, rating: 0, reviewCount: 0, gigsDone: 0, verified: false, status: 'pending_review', createdAt: now() }
     db.singers.push(singer)
-    db.priv.push({ singerId: id, fullName: b.fullName.trim(), email: s.email, phone: b.phone, whatsapp: b.whatsappSame ? b.phone : b.whatsapp })
+    db.priv.push({ singerId: id, fullName: b.fullName.trim(), email, phone: b.phone, whatsapp: b.whatsappSame ? b.phone : b.whatsapp })
     save(db)
-    return singer
+    return { slug: singer.slug }
   },
   async updateMine(patch, priv) {
     await wait()

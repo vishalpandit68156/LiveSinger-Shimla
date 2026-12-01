@@ -1,6 +1,5 @@
-import { BadgeIndianRupee, Camera, Check, ShieldCheck, Sparkles, Users } from 'lucide-react'
+import { Camera, Check } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { LoginForm } from '../components/LoginForm'
 import { AppBar, Chips, Field } from '../components/ui'
 import { PERFORMER_TYPES } from '../data/catalog'
 import type { PerformerType } from '../data/types'
@@ -23,30 +22,36 @@ export default function Join() {
 
   const seo = <Seo title="Join as a Singer – Get Gigs in Shimla | LiveSinger Shimla" description="Singers and bands in Shimla: create a free profile, get bookings from hotels, weddings and events, and get paid on time." path={paths.join} />
   if (!ready || (email && checking)) return <div className="min-h-dvh bg-soft">{seo}<AppBar title="Register as singer" back="/" /><p className="py-24 text-center muted">Loading…</p></div>
-  // Logged out: open the signup form straight away. Step 1 verifies the email,
-  // then the same page switches to step 2 (the profile form) automatically.
-  if (!email) return (
-    <div className="min-h-dvh bg-soft pb-16">
-      {seo}
-      <AppBar title="Register as singer" back="/" />
-      <div className="wrap max-w-xl py-5">
-        <Steps step={1} />
-        <h2 className="mt-3 text-2xl font-bold">Start with your email</h2>
-        <p className="mt-1 text-[15px] muted">We send a one-time code. No password needed. Then you fill in your singer details on the next step.</p>
-        <div className="card mt-5 p-5 sm:p-6"><LoginForm onDone={() => window.scrollTo(0, 0)} /></div>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {[[Sparkles, 'Your own profile page'], [Users, 'Bookings from real clients'], [BadgeIndianRupee, 'Paid on time'], [ShieldCheck, 'Free to join']].map(([I, t]) => (
-            <li key={t as string} className="flex items-center gap-3 text-[15px] font-medium"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-mint text-green-dark"><I size={18} /></span>{t as string}</li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  )
+  // No login needed: new singers fill the form straight away. When they log in
+  // later with the same email, the profile is linked to them automatically.
   return <>{seo}<RegisterForm email={email} isAdmin={isAdmin} /></>
 }
 
-function RegisterForm({ email }: { email: string; isAdmin: boolean }) {
-  const [f, setF] = useState({ fullName: '', stageName: '', phone: '', whatsappSame: true, whatsapp: '', instagram: '', performerType: 'Solo singer' as PerformerType, city: 'Shimla', agree: false })
+function Done({ email, loggedIn }: { email: string; loggedIn: boolean }) {
+  return (
+    <div className="min-h-dvh bg-soft">
+      <AppBar title="Register as singer" back="/" />
+      <div className="wrap max-w-xl py-10 text-center">
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-mint text-green-dark"><Check size={32} /></span>
+        <h2 className="mt-4 text-2xl font-bold">Application received!</h2>
+        <p className="mt-2 text-[15px] muted">Thank you. Our team will check your details and email you at <b className="text-ink">{email}</b> once your profile is approved.</p>
+        <div className="card mt-6 p-5 text-left text-[15px]">
+          <b className="block">Next: add prices, photos and videos</b>
+          <span className="muted">Log in with the same email ({email}) any time to open your singer dashboard. We send a one-time code, no password needed.</span>
+        </div>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {loggedIn ? <button onClick={() => navigate(paths.dashboard, true)} className="btn btn-primary">Open my dashboard</button>
+            : <button onClick={() => navigate(paths.login)} className="btn btn-primary">Log in to my dashboard</button>}
+          <button onClick={() => navigate('/')} className="btn btn-outline">Back to home</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function RegisterForm({ email: loginEmail }: { email: string | null; isAdmin: boolean }) {
+  const [done, setDone] = useState(false)
+  const [f, setF] = useState({ email: loginEmail ?? '', fullName: '', stageName: '', phone: '', whatsappSame: true, whatsapp: '', instagram: '', performerType: 'Solo singer' as PerformerType, city: 'Shimla', agree: false })
   const [photo, setPhoto] = useState<File | null>(null)
   const [errs, setErrs] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -57,6 +62,7 @@ function RegisterForm({ email }: { email: string; isAdmin: boolean }) {
     e.preventDefault()
     const x: Record<string, string> = {}
     if (f.fullName.trim().length < 2) x.fullName = 'Enter your full name'
+    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) x.email = 'Enter a valid email address'
     if (!/^[6-9]\d{9}$/.test(f.phone)) x.phone = 'Enter a valid 10 digit mobile number'
     if (!f.whatsappSame && !/^[6-9]\d{9}$/.test(f.whatsapp)) x.whatsapp = 'Enter a valid WhatsApp number'
     if (!/^[A-Za-z0-9._]{1,30}$/.test(igHandle(f.instagram))) x.instagram = 'Paste your Instagram profile link or @username'
@@ -65,20 +71,22 @@ function RegisterForm({ email }: { email: string; isAdmin: boolean }) {
     if (Object.keys(x).length) { document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return }
     setBusy(true)
     try {
-      await repo.register({ ...f, instagram: igHandle(f.instagram), photo })
+      await repo.register({ ...f, email: f.email.trim(), instagram: igHandle(f.instagram), photo })
       try { sessionStorage.setItem('lss_welcome', '1') } catch { /* ignore */ }
-      navigate(paths.dashboard, true)
+      if (loginEmail && loginEmail.toLowerCase() === f.email.trim().toLowerCase()) return navigate(paths.dashboard, true)
+      setDone(true); window.scrollTo(0, 0)
     } catch (er) { setErrs({ form: (er as Error).message }) } finally { setBusy(false) }
   }
   const preview = photo ? URL.createObjectURL(photo) : ''
+  if (done) return <Done email={f.email.trim()} loggedIn={!!loginEmail && loginEmail.toLowerCase() === f.email.trim().toLowerCase()} />
 
   return (
     <div className="min-h-dvh bg-soft pb-28">
       <AppBar title="Register as singer" back="/" />
       <form onSubmit={submit} className="wrap max-w-xl py-5" noValidate>
-        <Steps step={2} />
+        <p className="text-sm font-semibold text-green-dark">Free to join · Takes 2 minutes</p>
         <h2 className="mt-1 text-2xl font-bold">Tell us who you are</h2>
-        <p className="mt-1 text-[15px] muted">Takes 2 minutes. You can add prices, photos and stories from your dashboard after this.</p>
+        <p className="mt-1 text-[15px] muted">No login needed. Fill in your details and our team will review your profile.</p>
 
         <div className="card mt-5 grid gap-5 p-5">
           <label className="flex cursor-pointer items-center gap-4">
@@ -99,7 +107,9 @@ function RegisterForm({ email }: { email: string; isAdmin: boolean }) {
         </div>
 
         <div className="card mt-4 grid gap-5 p-5">
-          <Field label="Email"><input value={email} readOnly className="field bg-soft text-muted" /></Field>
+          <Field label="Email" error={errs.email} help="We email you here when your profile is approved. Use it to log in later.">
+            <input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} readOnly={!!loginEmail} className={`field ${loginEmail ? 'bg-soft text-muted' : ''}`} autoComplete="email" inputMode="email" placeholder="you@example.com" aria-invalid={!!errs.email} />
+          </Field>
           <Field label="Mobile number" error={errs.phone} help="Private. Used by our team only, never shown to clients.">
             <div className="flex"><span className="grid place-items-center rounded-l-[14px] border-[1.5px] border-r-0 border-line bg-soft px-3 text-[15px] font-medium">+91</span>
               <input value={f.phone} onChange={(e) => set('phone', digits(e.target.value))} inputMode="numeric" autoComplete="tel-national" className="field !rounded-l-none" aria-invalid={!!errs.phone} /></div>
@@ -128,11 +138,3 @@ function RegisterForm({ email }: { email: string; isAdmin: boolean }) {
   )
 }
 
-function Steps({ step }: { step: 1 | 2 }) {
-  return (
-    <div>
-      <p className="text-sm font-semibold text-green-dark">Step {step} of 2 · {step === 1 ? 'Verify your email' : 'Your singer details'}</p>
-      <div className="mt-2 grid grid-cols-2 gap-1.5">{[1, 2].map((n) => <span key={n} className={`h-1.5 rounded-full ${n <= step ? 'bg-green' : 'bg-line'}`} />)}</div>
-    </div>
-  )
-}
