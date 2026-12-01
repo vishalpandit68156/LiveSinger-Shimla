@@ -42,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ready, email, isAdmin, demo: demoAllowed, notConfigured: !configured && !demoAllowed,
     async sendCode(e) {
       if (!sb) { if (demoAllowed) return; throw new Error(NOT_SET_UP) }
-      const { error } = await sb.auth.signInWithOtp({ email: e.toLowerCase(), options: { shouldCreateUser: true } })
+      const { error } = await sb.auth.signInWithOtp({ email: e.toLowerCase(), options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/login` } })
       if (error) throw error
     },
     async verify(e, code) {
