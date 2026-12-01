@@ -8,7 +8,6 @@ import { useAuth } from '../lib/auth'
 import { repo } from '../lib/repo'
 import { navigate, paths } from '../lib/router'
 import { Seo } from '../lib/seo'
-import { Header } from '../components/Layout'
 
 const CITIES = ['Shimla', 'Kufri', 'Mashobra', 'Solan', 'Chail', 'Narkanda', 'Chandigarh', 'Other']
 export const igHandle = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '')
@@ -23,27 +22,25 @@ export default function Join() {
   }, [ready, email])
 
   const seo = <Seo title="Join as a Singer – Get Gigs in Shimla | LiveSinger Shimla" description="Singers and bands in Shimla: create a free profile, get bookings from hotels, weddings and events, and get paid on time." path={paths.join} />
-  if (!ready || (email && checking)) return <><Header />{seo}<p className="py-24 text-center muted">Loading…</p></>
+  if (!ready || (email && checking)) return <div className="min-h-dvh bg-soft">{seo}<AppBar title="Register as singer" back="/" /><p className="py-24 text-center muted">Loading…</p></div>
+  // Logged out: open the signup form straight away. Step 1 verifies the email,
+  // then the same page switches to step 2 (the profile form) automatically.
   if (!email) return (
-    <><Header />
-    <div className="wrap grid gap-8 py-8 md:grid-cols-[1.1fr_1fr] md:py-14">
+    <div className="min-h-dvh bg-soft pb-16">
       {seo}
-      <div>
-        <span className="badge badge-green">For singers and bands</span>
-        <h1 className="mt-3 text-[clamp(28px,4.4vw,46px)] font-extrabold">Get more gigs in Shimla</h1>
-        <p className="mt-3 max-w-lg text-[17px] muted">Create your free profile in 2 minutes. Hotels, families and companies book you through LiveSinger Shimla and we handle the payments.</p>
-        <ul className="mt-6 grid gap-4">
-          {[[Sparkles, 'Your own profile page', 'A shareable page with your photos, stories, prices and reviews.'], [Users, 'Bookings from real clients', 'Hotels, resorts and wedding families across Shimla.'], [BadgeIndianRupee, 'Paid on time', 'Clients pay an advance upfront. Your payout comes after the show.'], [ShieldCheck, 'Free to join', 'We earn a small commission only when you get booked.']].map(([I, t, d]) => (
-            <li key={t as string} className="flex gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-green-dark"><I size={20} /></span><span><b className="block">{t as string}</b><span className="text-[15px] muted">{d as string}</span></span></li>
+      <AppBar title="Register as singer" back="/" />
+      <div className="wrap max-w-xl py-5">
+        <Steps step={1} />
+        <h2 className="mt-3 text-2xl font-bold">Start with your email</h2>
+        <p className="mt-1 text-[15px] muted">We send a one-time code. No password needed. Then you fill in your singer details on the next step.</p>
+        <div className="card mt-5 p-5 sm:p-6"><LoginForm onDone={() => window.scrollTo(0, 0)} /></div>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          {[[Sparkles, 'Your own profile page'], [Users, 'Bookings from real clients'], [BadgeIndianRupee, 'Paid on time'], [ShieldCheck, 'Free to join']].map(([I, t]) => (
+            <li key={t as string} className="flex items-center gap-3 text-[15px] font-medium"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-mint text-green-dark"><I size={18} /></span>{t as string}</li>
           ))}
         </ul>
       </div>
-      <div className="card h-fit p-6 sm:p-8">
-        <h2 className="text-xl font-bold">Start with your email</h2>
-        <p className="mt-1 text-sm muted">We send a one-time code. No password needed.</p>
-        <div className="mt-5"><LoginForm onDone={() => { /* stays on /join and shows the form */ }} /></div>
-      </div>
-    </div></>
+    </div>
   )
   return <>{seo}<RegisterForm email={email} isAdmin={isAdmin} /></>
 }
@@ -77,9 +74,9 @@ function RegisterForm({ email }: { email: string; isAdmin: boolean }) {
 
   return (
     <div className="min-h-dvh bg-soft pb-28">
-      <AppBar title="Create singer profile" back="/" />
+      <AppBar title="Register as singer" back="/" />
       <form onSubmit={submit} className="wrap max-w-xl py-5" noValidate>
-        <p className="text-sm font-semibold text-green-dark">Step 1 · Basic details</p>
+        <Steps step={2} />
         <h2 className="mt-1 text-2xl font-bold">Tell us who you are</h2>
         <p className="mt-1 text-[15px] muted">Takes 2 minutes. You can add prices, photos and stories from your dashboard after this.</p>
 
@@ -127,6 +124,15 @@ function RegisterForm({ email }: { email: string; isAdmin: boolean }) {
           <div className="wrap max-w-xl py-3"><button disabled={busy} className="btn btn-primary w-full">{busy ? 'Creating your profile…' : <><Check size={18} /> Create my profile</>}</button></div>
         </div>
       </form>
+    </div>
+  )
+}
+
+function Steps({ step }: { step: 1 | 2 }) {
+  return (
+    <div>
+      <p className="text-sm font-semibold text-green-dark">Step {step} of 2 · {step === 1 ? 'Verify your email' : 'Your singer details'}</p>
+      <div className="mt-2 grid grid-cols-2 gap-1.5">{[1, 2].map((n) => <span key={n} className={`h-1.5 rounded-full ${n <= step ? 'bg-green' : 'bg-line'}`} />)}</div>
     </div>
   )
 }
