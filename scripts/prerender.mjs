@@ -20,7 +20,12 @@ async function loadData() {
   const { createClient } = await import('@supabase/supabase-js')
   const sb = createClient(url, key)
   const { data: rows, error } = await sb.from('singers').select('*, packages(*), media(*)').eq('status', 'approved')
-  if (error) throw error
+  if (error) {
+    // Don't fail the whole deploy if the database is unreachable or not set up yet:
+    // build the site without singer pages; the browser still loads live data at runtime.
+    console.warn(`[prerender] Supabase fetch failed (${error.code ?? ''} ${error.message}). Building without singer pages.`)
+    return { singers: [], reviews: [] }
+  }
   const { toSinger } = await import(pathToFileURL(path.resolve('dist-ssr/entry-server.js')).href)
   const { data: rv } = await sb.from('reviews').select('*').eq('approved', true)
   return { singers: rows.map(toSinger), reviews: (rv ?? []).map((r) => ({ id: r.id, singerId: r.singer_id, author: r.author, org: r.org, rating: r.rating, text: r.text, date: r.created_at })) }
