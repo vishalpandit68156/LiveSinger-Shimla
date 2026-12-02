@@ -10,12 +10,18 @@ import EditSection from './pages/dashboard/EditSection'
 import Home from './pages/Home'
 import Join from './pages/Join'
 import Login from './pages/Login'
+import ResetPassword from './pages/ResetPassword'
+import { PasswordNudge } from './components/Password'
 import SingerPage from './pages/SingerPage'
 import Singers, { LandingPage } from './pages/Singers'
 import { HowItWorks, NotFound } from './pages/Static'
 import { Header } from './components/Layout'
 
 export default function App() {
+  return <><Page /><PasswordNudge /></>
+}
+
+function Page() {
   const r = match(usePath())
   const { singers, ready } = usePublic()
   const find = (slug: string) => singers.find((s) => s.slug === slug)
@@ -31,6 +37,7 @@ export default function App() {
     case 'singer': { const s = find(r.slug); return <><Header /><main>{s ? <SingerPage s={s} /> : ready ? <NotFound /> : wait}</main></> }
     case 'book': { const s = find(r.slug); return s ? <Book s={s} pkg={r.pkg} /> : <><Header />{ready ? <NotFound /> : wait}</> }
     case 'login': return <PublicShell><Login /></PublicShell>
+    case 'reset': return <PublicShell><ResetPassword /></PublicShell>
     case 'join': return <Join />
     case 'dashboard': return <Dashboard tab={r.tab} />
     case 'dash-edit': return <EditSection section={r.section} />

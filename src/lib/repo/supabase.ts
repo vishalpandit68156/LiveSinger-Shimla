@@ -21,7 +21,13 @@ export const toSinger = (r: Row): Singer => {
 }
 const toPriv = (p: Row | null | undefined): SingerPrivate | null => p ? ({ singerId: p.singer_id, fullName: p.full_name, email: p.email, phone: p.phone, whatsapp: p.whatsapp ?? undefined, payoutUpi: p.payout_upi ?? undefined, idProof: p.id_proof_path ?? undefined, contractSignedAt: p.contract_signed_at ?? undefined, commissionPct: p.commission_pct ?? undefined }) : null
 const one = <T,>(x: T | T[] | null | undefined) => (Array.isArray(x) ? x[0] : x) ?? null
-const must = <T,>(r: { data: T; error: unknown }) => { if (r.error) throw r.error; return r.data }
+const TAKEN = 'This stage name is already taken. Please choose another.'
+const must = <T,>(r: { data: T; error: unknown }) => {
+  const e = r.error as { code?: string; message?: string } | null
+  if (e?.code === '23505' && /stage_name/.test(e.message ?? '')) throw new Error(TAKEN)
+  if (e) throw e
+  return r.data
+}
 
 async function userId() { const { data } = await sb!.auth.getUser(); if (!data.user) throw new Error('Please log in first'); return data.user }
 
@@ -41,6 +47,9 @@ export const supabaseRepo: Repo = {
   trackView(singerId) {
     try { const k = 'lss_viewed_' + singerId; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1') } catch { return }
     sb!.rpc('bump_view', { sid: singerId }).then(() => {})
+  },
+  async stageNameAvailable(name, excludeId) {
+    return !!must(await sb!.rpc('stage_name_available', { p_name: name.trim(), p_exclude: excludeId ?? null }))
   },
   async mine() {
     const u = await userId()
@@ -86,8 +95,8 @@ export const supabaseRepo: Repo = {
   },
   async upload(file, folder) {
     const { data } = await sb!.auth.getUser()
-    if (!data.user && folder !== 'avatar') throw new Error('Please log in first')
-    const owner = data.user ? data.user.id : 'applications' // signup photo before login
+    if (!data.user) throw new Error('Please log in first')
+    const owner = data.user.id
     const isImg = file.type.startsWith('image/')
     const body = isImg ? await compressImage(file, folder === 'avatar' ? 600 : 1600) : file
     const bucket = folder === 'id' ? 'singer-private' : 'singer-media'

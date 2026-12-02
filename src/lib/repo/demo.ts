@@ -40,6 +40,10 @@ export const demoRepo: Repo = {
     try { const k = 'lss_viewed_' + singerId; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1') } catch { return }
     const db = load(); const s = db.singers.find((x) => x.id === singerId); if (s) { s.viewCount = (s.viewCount ?? 0) + 1; save(db) }
   },
+  async stageNameAvailable(name, excludeId) {
+    const n = name.trim().replace(/\s+/g, ' ').toLowerCase()
+    return !load().singers.some((s) => s.id !== excludeId && s.stageName.trim().replace(/\s+/g, ' ').toLowerCase() === n)
+  },
   async mine() {
     const s = demoSession.get(); if (!s) return null
     const db = load()
@@ -51,7 +55,8 @@ export const demoRepo: Repo = {
     await wait(400)
     const email = b.email.trim().toLowerCase()
     const db = load()
-    if (db.priv.some((p) => p.email.toLowerCase() === email)) throw new Error('A singer profile already exists for this email. Please log in.')
+    if (db.priv.some((p) => p.email.toLowerCase() === email)) throw new Error('You already have a singer profile. Please log in.')
+    if (!(await this.stageNameAvailable(b.stageName))) throw new Error('This stage name is already taken. Please choose another.')
     const id = uid()
     let slug = slugify(b.stageName || b.fullName); let n = 1
     while (db.singers.some((x) => x.slug === slug)) slug = slugify(b.stageName || b.fullName) + '-' + ++n
@@ -68,6 +73,7 @@ export const demoRepo: Repo = {
     const db = load()
     const i = db.singers.findIndex((x) => x.id === m.singer.id)
     const { status: _s, verified: _v, rating: _r, ...safe } = patch // singers cannot approve themselves
+    if (safe.stageName && !(await this.stageNameAvailable(safe.stageName, m.singer.id))) throw new Error('This stage name is already taken. Please choose another.')
     db.singers[i] = { ...db.singers[i], ...safe }
     if (priv) { const j = db.priv.findIndex((p) => p.singerId === m.singer.id); db.priv[j] = { ...db.priv[j], ...priv } }
     save(db)
