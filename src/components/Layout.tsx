@@ -34,7 +34,8 @@ function AccountButton() {
     </div>
   )
   return (
-    <div className="relative" ref={box}>
+    <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2" ref={box}>
+      <Link to={isAdmin ? paths.admin : paths.dashboard} className="btn btn-primary btn-sm whitespace-nowrap !gap-1.5 !px-3 text-[13px] sm:!px-4 sm:text-[15px]"><LayoutDashboard size={16} /> Dashboard</Link>
       <button onClick={() => setOpen(!open)} aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}
         className={`grid h-10 w-10 place-items-center rounded-full border transition ${open ? 'border-green bg-mint text-green-dark' : 'border-line bg-soft text-ink hover:border-green/50'}`}>
         <User size={19} />
