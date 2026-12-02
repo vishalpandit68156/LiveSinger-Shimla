@@ -1,4 +1,4 @@
-import { ArrowRight, AtSign, Camera, Check, Music2, Phone, PlayCircle, UserRound } from 'lucide-react'
+import { ArrowRight, AtSign, Camera, Check, IndianRupee, Music2, Phone, PlayCircle, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { PasswordInput } from '../components/Password'
@@ -155,7 +155,7 @@ function ProfileStep({ email }: { email: string }) {
   const [f, setF] = useState({
     stageName: '', fullName: '', performerType: 'Solo singer' as PerformerType,
     instagram: '', whatsapp: '', callSame: true, phone: '', youtube: '',
-    genres: [] as Genre[], languages: [] as string[], eventTypes: [] as EventType[], experienceYears: '', city: 'Shimla', bio: '',
+    genres: [] as Genre[], languages: [] as string[], eventTypes: [] as EventType[], experienceYears: '', city: 'Shimla', bio: '', price: '', hours: '3',
   })
   const [photo, setPhoto] = useState<File | null>(null)
   const [errs, setErrs] = useState<Record<string, string>>({})
@@ -175,6 +175,9 @@ function ProfileStep({ email }: { email: string }) {
     if (f.whatsapp && !mobile.test(f.whatsapp)) x.whatsapp = 'Enter a valid 10 digit WhatsApp number, or leave it empty'
     if (!f.callSame && f.phone && !mobile.test(f.phone)) x.phone = 'Enter a valid 10 digit mobile number, or leave it empty'
     if (f.youtube.trim() && !/^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(f.youtube.trim())) x.youtube = 'Paste a YouTube link, or leave it empty'
+    if (!f.price) x.price = 'Enter your price for one night'
+    else if (Number(f.price) < 1000) x.price = 'Price should be at least ₹1,000'
+    if (!(Number(f.hours) >= 1 && Number(f.hours) <= 12)) x.hours = 'Enter 1 to 12 hours'
     if (/([0-9][ -]?){10}|whats ?app|wa\.me/i.test(f.bio)) x.bio = 'Please remove phone numbers or WhatsApp from “About you”. Clients book through the platform.'
     setErrs(x)
     if (Object.keys(x).length) return jumpToError()
@@ -186,9 +189,10 @@ function ProfileStep({ email }: { email: string }) {
       const extra = {
         ...(f.youtube.trim() ? { youtube: f.youtube.trim() } : {}), ...(f.bio.trim() ? { bio: f.bio.trim() } : {}),
         ...(Number(f.experienceYears) ? { experienceYears: Number(f.experienceYears) } : {}),
+        packages: [{ id: 'new', name: 'One night', durationHrs: Number(f.hours), price: Number(f.price), includes: [] }],
         ...(f.genres.length ? { genres: f.genres } : {}), ...(f.languages.length ? { languages: f.languages } : {}), ...(f.eventTypes.length ? { eventTypes: f.eventTypes } : {}),
       }
-      if (Object.keys(extra).length) await repo.updateMine(extra).catch(() => { /* can be added later in the dashboard */ })
+      await repo.updateMine(extra).catch(() => { /* can be added later in the dashboard */ })
       try { sessionStorage.setItem('lss_welcome', '1') } catch { /* ignore */ }
       navigate(paths.dashboard, true)
     } catch (er) {
@@ -203,7 +207,7 @@ function ProfileStep({ email }: { email: string }) {
       <form onSubmit={submit} className="wrap max-w-xl py-5 lg:max-w-5xl lg:py-8" noValidate>
         <Steps at={2} />
         <h2 className="mt-4 text-2xl font-bold lg:text-3xl">Tell us about you</h2>
-        <p className="mt-1 text-[15px] muted">Only the stage name is needed. Everything else is optional and can be changed later.</p>
+        <p className="mt-1 text-[15px] muted">Stage name and your price are needed. Everything else is optional and can be changed later.</p>
 
         <div className="mt-5 grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
           <div className="grid gap-4 lg:gap-5">
@@ -243,6 +247,18 @@ function ProfileStep({ email }: { email: string }) {
             </Block>
           </div>
 
+          <div className="grid gap-4 lg:gap-5">
+          <Block icon={<IndianRupee size={20} />} title="Your price" sub="Clients see this on your profile">
+            <div className="grid grid-cols-[1fr_110px] gap-4">
+              <Field label="Price for one night" error={errs.price}>
+                <Prefixed prefix="₹"><input value={f.price ? Number(f.price).toLocaleString('en-IN') : ''} onChange={(e) => set('price', e.target.value.replace(/\D/g, '').slice(0, 7))} inputMode="numeric" className="field !rounded-l-none" placeholder="e.g. 15,000" aria-invalid={!!errs.price} /></Prefixed>
+              </Field>
+              <Field label="Hours" error={errs.hours}>
+                <input value={f.hours} onChange={(e) => set('hours', e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" className="field" aria-invalid={!!errs.hours} />
+              </Field>
+            </div>
+            <p className="-mt-2 text-sm muted">You can add more packages (wedding, 2 nights…) later in your dashboard.</p>
+          </Block>
           <Block icon={<Music2 size={20} />} title="Your music" sub="Helps clients find you">
             <div><span className="label">What do you sing? <span className="font-normal text-muted">(optional)</span></span><Chips options={GENRES} value={f.genres} onChange={(v) => set('genres', v)} /></div>
             <div><span className="label">Languages <span className="font-normal text-muted">(optional)</span></span><Chips options={LANGS} value={f.languages} onChange={(v) => set('languages', v)} /></div>
@@ -255,6 +271,7 @@ function ProfileStep({ email }: { email: string }) {
               <textarea value={f.bio} onChange={(e) => set('bio', e.target.value)} maxLength={600} className="field !min-h-36" placeholder="e.g. Trained in Hindustani classical for 6 years. I perform Bollywood and Sufi at hotels in Shimla." aria-invalid={!!errs.bio} />
             </Field>
           </Block>
+          </div>
         </div>
 
         <p className="mt-4 px-1 text-sm muted">By continuing you agree that clients you meet through LiveSinger Shimla book you only through the platform. You will get the full artist contract after approval.</p>
