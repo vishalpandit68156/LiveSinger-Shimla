@@ -35,7 +35,7 @@ function Page() {
     case 'post': return <PublicShell><BlogPost slug={r.slug} /></PublicShell>
     case 'landing': { const l = LANDINGS.find((x) => x.slug === r.slug); return <PublicShell>{l ? <LandingPage l={l} /> : <NotFound />}</PublicShell> }
     case 'singer': { const s = find(r.slug); return <><Header /><main>{s ? <SingerPage s={s} /> : ready ? <NotFound /> : wait}</main></> }
-    case 'book': { const s = find(r.slug); return s ? <Book s={s} pkg={r.pkg} /> : <><Header />{ready ? <NotFound /> : wait}</> }
+    case 'book': { const s = find(r.slug); if (s && !s.packages.length) return <><Header /><main><SingerPage s={s} /></main></>; return s ? <Book s={s} pkg={r.pkg} /> : <><Header />{ready ? <NotFound /> : wait}</> }
     case 'login': return <PublicShell><Login /></PublicShell>
     case 'reset': return <PublicShell><ResetPassword /></PublicShell>
     case 'join': return <Join />

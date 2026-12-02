@@ -1,4 +1,4 @@
-import { AtSign, Check, Clock, Languages, Lock, MapPin, Share2, X } from 'lucide-react'
+import { AtSign, Check, Mail, Clock, Languages, Lock, MapPin, Share2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Photo } from '../components/Photo'
 import { StoryViewer } from '../components/StoryViewer'
@@ -9,7 +9,7 @@ import { usePublic } from '../lib/data'
 import { repo } from '../lib/repo'
 import { Link, paths } from '../lib/router'
 import { crumbsLd, Seo } from '../lib/seo'
-import { SITE_URL } from '../lib/site'
+import { SITE_EMAIL, SITE_URL } from '../lib/site'
 
 const personLd = (s: Singer, rv: { author: string; rating: number; text: string; date: string }[]) => ({
   '@context': 'https://schema.org', '@type': s.performerType === 'Solo singer' ? 'Person' : 'MusicGroup', name: s.stageName,
@@ -29,6 +29,8 @@ export default function SingerPage({ s }: { s: Singer }) {
   const [shared, setShared] = useState(false)
   useEffect(() => repo.trackView(s.id), [s.id])
   const from = minPrice(s.packages)
+  const priced = s.packages.length > 0
+  const ask = `mailto:${SITE_EMAIL}?subject=${encodeURIComponent(`Price for ${s.stageName}`)}&body=${encodeURIComponent(`Hi, I would like to know the price and availability of ${s.stageName} (${SITE_URL}${paths.singer(s.slug)}).\n\nEvent date:\nVenue:\n`)}`
   const share = async () => {
     const url = `${SITE_URL}${paths.singer(s.slug)}`
     try { if (navigator.share) await navigator.share({ title: `${s.stageName} – live singer in Shimla`, url }); else { await navigator.clipboard.writeText(url); setShared(true); setTimeout(() => setShared(false), 2000) } } catch { /* cancelled */ }
@@ -37,7 +39,7 @@ export default function SingerPage({ s }: { s: Singer }) {
 
   return (
     <div className="pb-20 md:pb-0">
-      <Seo title={`${s.stageName} – ${main} ${s.performerType === 'Band' ? 'Band' : 'Singer'} in Shimla | Book Online`} description={`${s.stageName} is a verified ${s.genres.slice(0, 2).join(' & ')} ${s.performerType.toLowerCase()} in ${s.city}. ${s.tagline}. Packages from ${inr(from)}. Book online with LiveSinger Shimla.`} path={paths.singer(s.slug)} image={s.cover || s.avatar}
+      <Seo title={`${s.stageName} – ${main} ${s.performerType === 'Band' ? 'Band' : 'Singer'} in Shimla | Book Online`} description={`${s.stageName} is a verified ${s.genres.slice(0, 2).join(' & ')} ${s.performerType.toLowerCase()} in ${s.city}. ${s.tagline}. ${priced ? `Packages from ${inr(from)}. ` : ''}Book online with LiveSinger Shimla.`} path={paths.singer(s.slug)} image={s.cover || s.avatar}
         jsonLd={[personLd(s, rv), crumbsLd([['Home', '/'], ['Singers', paths.singers], [s.stageName, paths.singer(s.slug)]])]} />
 
       <div className="wrap pt-4 sm:pt-6">
@@ -60,7 +62,7 @@ export default function SingerPage({ s }: { s: Singer }) {
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm muted">
               {s.reviewCount > 0 && <span className="flex items-center gap-1.5"><Stars value={s.rating} /> <b className="text-ink">{s.rating.toFixed(1)}</b> ({s.reviewCount} reviews)</span>}
               <span className="flex items-center gap-1"><MapPin size={14} /> {s.city}</span>
-              <span className="flex items-center gap-1"><Languages size={14} /> {s.languages.join(', ')}</span>
+              {s.languages.length > 0 && <span className="flex items-center gap-1"><Languages size={14} /> {s.languages.join(', ')}</span>}
               {s.experienceYears > 0 && <span className="flex items-center gap-1"><Clock size={14} /> {s.experienceYears} years</span>}
             </div>
           </div>
@@ -79,13 +81,14 @@ export default function SingerPage({ s }: { s: Singer }) {
           <section className="mt-8"><h2 className="text-xl font-bold">About</h2>
             <p className="mt-2 text-[16px] leading-relaxed text-ink/85">{s.bio}</p>
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div className="card p-4"><dt className="muted">Genres</dt><dd className="mt-1 font-semibold">{s.genres.join(', ')}</dd></div>
-              <div className="card p-4"><dt className="muted">Best for</dt><dd className="mt-1 font-semibold">{s.eventTypes.join(', ')}</dd></div>
+              {s.genres.length > 0 && <div className="card p-4"><dt className="muted">Genres</dt><dd className="mt-1 font-semibold">{s.genres.join(', ')}</dd></div>}
+              {s.eventTypes.length > 0 && <div className="card p-4"><dt className="muted">Best for</dt><dd className="mt-1 font-semibold">{s.eventTypes.join(', ')}</dd></div>}
             </dl>
             {s.instagram && <a href={`https://instagram.com/${s.instagram}`} target="_blank" rel="noopener nofollow" className="btn btn-outline btn-sm mt-4"><AtSign size={16} /> Watch on Instagram</a>}
           </section>
 
           <section className="mt-10" id="packages"><h2 className="text-xl font-bold">Packages and prices</h2>
+            {!priced && <p className="card mt-4 p-5 text-[15px] muted">Prices for {s.stageName} are on request. Email us and our team will share the price and availability.</p>}
             <div className="mt-4 grid gap-3">
               {s.packages.map((p) => (
                 <div key={p.id} className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
@@ -121,9 +124,9 @@ export default function SingerPage({ s }: { s: Singer }) {
 
         <aside className="hidden lg:block">
           <div className="card sticky top-24 mt-6 p-5">
-            <p className="text-sm muted">Packages from</p>
-            <p className="text-[28px] font-extrabold">{inr(from)}</p>
-            <Link to={paths.book(s.slug)} className="btn btn-primary mt-4 w-full">Check availability</Link>
+            <p className="text-sm muted">{priced ? 'Packages from' : 'Price'}</p>
+            <p className="text-[28px] font-extrabold">{priced ? inr(from) : 'On request'}</p>
+            {priced ? <Link to={paths.book(s.slug)} className="btn btn-primary mt-4 w-full">Check availability</Link> : <a href={ask} className="btn btn-primary mt-4 w-full"><Mail size={18} /> Ask for price</a>}
             <ul className="mt-4 space-y-2 text-sm muted">
               <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green" /> Pay only {ADVANCE_PCT}% to confirm</li>
               <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green" /> No login needed</li>
@@ -135,8 +138,8 @@ export default function SingerPage({ s }: { s: Singer }) {
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 py-3 lg:hidden" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
         <div className="flex items-center gap-3">
-          <div className="flex-1"><p className="text-xs muted">From</p><p className="text-lg font-extrabold leading-tight">{inr(from)}</p></div>
-          <Link to={paths.book(s.slug)} className="btn btn-primary flex-1">Check availability</Link>
+          <div className="flex-1"><p className="text-xs muted">{priced ? 'From' : 'Price'}</p><p className="text-lg font-extrabold leading-tight">{priced ? inr(from) : 'On request'}</p></div>
+          {priced ? <Link to={paths.book(s.slug)} className="btn btn-primary flex-1">Check availability</Link> : <a href={ask} className="btn btn-primary flex-1"><Mail size={18} /> Ask for price</a>}
         </div>
       </div>
 

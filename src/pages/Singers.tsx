@@ -24,7 +24,7 @@ function SingerList({ initial }: { initial?: Landing['filter'] }) {
     const r = singers.filter((s) =>
       (!genres.length || genres.some((g) => s.genres.includes(g))) && (!event || s.eventTypes.includes(event)) && (!types.length || types.includes(s.performerType)) &&
       (!t || [s.stageName, s.tagline, ...s.genres, ...s.eventTypes, ...s.languages].join(' ').toLowerCase().includes(t)))
-    const by: Record<string, (a: Singer, b: Singer) => number> = { top: (a, b) => b.rating * Math.log(b.reviewCount + 2) - a.rating * Math.log(a.reviewCount + 2), low: (a, b) => minPrice(a.packages) - minPrice(b.packages), high: (a, b) => minPrice(b.packages) - minPrice(a.packages) }
+    const by: Record<string, (a: Singer, b: Singer) => number> = { top: (a, b) => b.rating * Math.log(b.reviewCount + 2) - a.rating * Math.log(a.reviewCount + 2), low: (a, b) => (minPrice(a.packages) || 1e9) - (minPrice(b.packages) || 1e9), high: (a, b) => minPrice(b.packages) - minPrice(a.packages) }
     return r.sort(by[sort])
   }, [singers, q, genres, event, types, sort])
   const active = genres.length + types.length + (event ? 1 : 0)
