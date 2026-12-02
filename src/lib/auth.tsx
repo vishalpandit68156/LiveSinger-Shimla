@@ -13,6 +13,8 @@ type Auth = {
   sendCode(email: string, create?: boolean): Promise<void>
   verify(email: string, code: string): Promise<void>
   loginWithPassword(email: string, password: string): Promise<void>
+  /** New account with email + password, logged in straight away (Supabase "Confirm email" must be off). */
+  signUp(email: string, password: string): Promise<void>
   setPassword(password: string): Promise<void>
   sendReset(email: string): Promise<void>
   logout(): Promise<void>
@@ -86,6 +88,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error
       resetWelcome()
     },
+    async signUp(e, pw) {
+      if (!sb) { if (!demoAllowed) throw new Error(NOT_SET_UP); return demoLogin(e, true) }
+      const { data, error } = await sb.auth.signUp({ email: e.trim().toLowerCase(), password: pw, options: { data: { has_password: true } } })
+      if (error) throw error
+      // Existing email: Supabase hides it and returns a user with no identities.
+      if (data.user && !data.user.identities?.length) throw new Error('User already registered')
+      if (!data.session) throw new Error('ACCOUNT_NEEDS_CONFIRM')
+      resetWelcome()
+    },
     async setPassword(pw) {
       if (!sb) { if (!demoAllowed) throw new Error(NOT_SET_UP); const s = demoSession.get(); if (s) demoSession.set({ ...s, hasPassword: true }); setHasPassword(true); return }
       // Supabase Auth hashes the password (bcrypt); it is never stored by us.
@@ -111,6 +122,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 /** Turns Supabase Auth errors into plain messages. */
 export function friendlyAuthError(e: unknown) {
   const m = (e as { message?: string })?.message ?? String(e)
+  if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Please log in.'
+  if (m === 'ACCOUNT_NEEDS_CONFIRM') return 'Account created. Please check your email to confirm it, then log in.'
   if (/invalid login credentials/i.test(m)) return 'Email or password is wrong. Try again, or log in with an email code.'
   if (/email not confirmed/i.test(m)) return 'Please verify your email first. Log in with an email code.'
   if (/rate limit|security purposes|only request this after/i.test(m)) return 'Too many requests. Please wait a minute and try again.'

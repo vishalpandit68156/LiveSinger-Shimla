@@ -19,7 +19,7 @@ export const toSinger = (r: Row): Singer => {
     createdAt: r.created_at, approvedAt: r.approved_at ?? undefined, adminNote: r.admin_note ?? undefined,
   }
 }
-const toPriv = (p: Row | null | undefined): SingerPrivate | null => p ? ({ singerId: p.singer_id, fullName: p.full_name, email: p.email, phone: p.phone, whatsapp: p.whatsapp ?? undefined, payoutUpi: p.payout_upi ?? undefined, idProof: p.id_proof_path ?? undefined, contractSignedAt: p.contract_signed_at ?? undefined, commissionPct: p.commission_pct ?? undefined }) : null
+const toPriv = (p: Row | null | undefined): SingerPrivate | null => p ? ({ singerId: p.singer_id, fullName: p.full_name, email: p.email, phone: p.phone ?? '', whatsapp: p.whatsapp ?? undefined, payoutUpi: p.payout_upi ?? undefined, idProof: p.id_proof_path ?? undefined, contractSignedAt: p.contract_signed_at ?? undefined, commissionPct: p.commission_pct ?? undefined }) : null
 const one = <T,>(x: T | T[] | null | undefined) => (Array.isArray(x) ? x[0] : x) ?? null
 const TAKEN = 'This stage name is already taken. Please choose another.'
 const must = <T,>(r: { data: T; error: unknown }) => {
@@ -62,7 +62,7 @@ export const supabaseRepo: Repo = {
     const avatar = b.photo ? await this.upload(b.photo, 'avatar').catch(() => null) : null
     const slug = must(await sb!.rpc('apply_as_singer', {
       p_full_name: b.fullName.trim(), p_stage_name: b.stageName.trim(), p_performer_type: b.performerType, p_city: b.city, p_instagram: b.instagram,
-      p_email: b.email.trim().toLowerCase(), p_phone: b.phone, p_whatsapp: b.whatsappSame ? b.phone : b.whatsapp, p_avatar_url: avatar,
+      p_email: b.email.trim().toLowerCase(), p_phone: b.phone || null, p_whatsapp: (b.whatsappSame ? b.phone : b.whatsapp) || null, p_avatar_url: avatar,
     })) as string
     return { slug }
   },
