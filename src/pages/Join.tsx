@@ -1,9 +1,10 @@
-import { ArrowRight, Camera, Check } from 'lucide-react'
+import { ArrowRight, AtSign, Camera, Check, Music2, Phone, PlayCircle, UserRound } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { PasswordInput } from '../components/Password'
 import { AppBar, Chips, Field } from '../components/ui'
-import { PERFORMER_TYPES } from '../data/catalog'
-import type { PerformerType } from '../data/types'
+import { EVENTS, GENRES, PERFORMER_TYPES } from '../data/catalog'
+import type { EventType, Genre, PerformerType } from '../data/types'
 import { friendlyAuthError, MIN_PASSWORD, passwordProblem, useAuth } from '../lib/auth'
 import { checkEmail } from '../lib/emailCheck'
 import { repo } from '../lib/repo'
@@ -132,14 +133,37 @@ function StageNameField({ value, onChange, error, setError }: { value: string; o
   )
 }
 
+const LANGS = ['Hindi', 'Pahari', 'Punjabi', 'English', 'Urdu']
+
+function Block({ icon, title, sub, children }: { icon: ReactNode; title: string; sub?: string; children: ReactNode }) {
+  return (
+    <section className="card p-5 sm:p-6">
+      <div className="mb-5 flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-mint text-green-dark">{icon}</span>
+        <span><b className="block text-[16px]">{title}</b>{sub && <span className="block text-sm muted">{sub}</span>}</span>
+      </div>
+      <div className="grid gap-5">{children}</div>
+    </section>
+  )
+}
+
+const Prefixed = ({ prefix, children }: { prefix: ReactNode; children: ReactNode }) => (
+  <div className="flex"><span className="grid min-w-12 place-items-center rounded-l-[14px] border-[1.5px] border-r-0 border-line bg-soft px-3 text-[15px] font-medium text-muted">{prefix}</span>{children}</div>
+)
+
 function ProfileStep({ email }: { email: string }) {
-  const [f, setF] = useState({ fullName: '', stageName: '', phone: '', whatsappSame: true, whatsapp: '', instagram: '', youtube: '', bio: '', experienceYears: '', performerType: 'Solo singer' as PerformerType, city: 'Shimla' })
+  const [f, setF] = useState({
+    stageName: '', fullName: '', performerType: 'Solo singer' as PerformerType,
+    instagram: '', whatsapp: '', callSame: true, phone: '', youtube: '',
+    genres: [] as Genre[], languages: [] as string[], eventTypes: [] as EventType[], experienceYears: '', city: 'Shimla', bio: '',
+  })
   const [photo, setPhoto] = useState<File | null>(null)
   const [errs, setErrs] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => { setF((o) => ({ ...o, [k]: v })); setErrs((o) => ({ ...o, [k]: '', form: '' })) }
   const digits = (v: string) => v.replace(/\D/g, '').slice(0, 10)
   const preview = photo ? URL.createObjectURL(photo) : ''
+  const mobile = /^[6-9]\d{9}$/
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -147,9 +171,9 @@ function ProfileStep({ email }: { email: string }) {
     const stage = f.stageName.trim().replace(/\s+/g, ' ')
     if (stage.length < 2) x.stageName = 'Choose a stage name (at least 2 letters)'
     else if (errs.stageName) x.stageName = errs.stageName
-    if (f.phone && !/^[6-9]\d{9}$/.test(f.phone)) x.phone = 'Enter a valid 10 digit mobile number, or leave it empty'
-    if (!f.whatsappSame && f.whatsapp && !/^[6-9]\d{9}$/.test(f.whatsapp)) x.whatsapp = 'Enter a valid WhatsApp number, or leave it empty'
     if (f.instagram.trim() && !/^[A-Za-z0-9._]{1,30}$/.test(igHandle(f.instagram))) x.instagram = 'Paste your Instagram profile link or @username'
+    if (f.whatsapp && !mobile.test(f.whatsapp)) x.whatsapp = 'Enter a valid 10 digit WhatsApp number, or leave it empty'
+    if (!f.callSame && f.phone && !mobile.test(f.phone)) x.phone = 'Enter a valid 10 digit mobile number, or leave it empty'
     if (f.youtube.trim() && !/^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(f.youtube.trim())) x.youtube = 'Paste a YouTube link, or leave it empty'
     if (/([0-9][ -]?){10}|whats ?app|wa\.me/i.test(f.bio)) x.bio = 'Please remove phone numbers or WhatsApp from “About you”. Clients book through the platform.'
     setErrs(x)
@@ -157,9 +181,13 @@ function ProfileStep({ email }: { email: string }) {
     setBusy(true)
     try {
       if (!(await repo.stageNameAvailable(stage))) { setErrs({ stageName: TAKEN }); return jumpToError() }
-      const wa = f.whatsappSame ? f.phone : f.whatsapp
-      await repo.register({ fullName: f.fullName.trim() || stage, stageName: stage, phone: f.phone, whatsappSame: f.whatsappSame, whatsapp: wa, instagram: igHandle(f.instagram), performerType: f.performerType, city: f.city, photo, email })
-      const extra = { ...(f.youtube.trim() ? { youtube: f.youtube.trim() } : {}), ...(f.bio.trim() ? { bio: f.bio.trim() } : {}), ...(Number(f.experienceYears) ? { experienceYears: Number(f.experienceYears) } : {}) }
+      const phone = f.callSame ? f.whatsapp : (f.phone || f.whatsapp)
+      await repo.register({ fullName: f.fullName.trim() || stage, stageName: stage, phone, whatsappSame: false, whatsapp: f.whatsapp, instagram: igHandle(f.instagram), performerType: f.performerType, city: f.city, photo, email })
+      const extra = {
+        ...(f.youtube.trim() ? { youtube: f.youtube.trim() } : {}), ...(f.bio.trim() ? { bio: f.bio.trim() } : {}),
+        ...(Number(f.experienceYears) ? { experienceYears: Number(f.experienceYears) } : {}),
+        ...(f.genres.length ? { genres: f.genres } : {}), ...(f.languages.length ? { languages: f.languages } : {}), ...(f.eventTypes.length ? { eventTypes: f.eventTypes } : {}),
+      }
       if (Object.keys(extra).length) await repo.updateMine(extra).catch(() => { /* can be added later in the dashboard */ })
       try { sessionStorage.setItem('lss_welcome', '1') } catch { /* ignore */ }
       navigate(paths.dashboard, true)
@@ -172,55 +200,61 @@ function ProfileStep({ email }: { email: string }) {
   return (
     <div className="min-h-dvh bg-soft pb-28">
       <AppBar title="Your profile" back="/" />
-      <form onSubmit={submit} className="wrap max-w-xl py-5" noValidate>
+      <form onSubmit={submit} className="wrap max-w-xl py-5 lg:max-w-5xl lg:py-8" noValidate>
         <Steps at={2} />
-        <h2 className="mt-4 text-2xl font-bold">Tell us about you</h2>
-        <p className="mt-1 text-[15px] muted">Only the stage name is needed now. You can fill the rest later from your dashboard.</p>
+        <h2 className="mt-4 text-2xl font-bold lg:text-3xl">Tell us about you</h2>
+        <p className="mt-1 text-[15px] muted">Only the stage name is needed. Everything else is optional and can be changed later.</p>
 
-        <div className="card mt-5 grid gap-5 p-5">
-          <label className="flex cursor-pointer items-center gap-4">
-            <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-dashed border-line bg-soft">
-              {preview ? <img src={preview} alt="" className="size-full object-cover" /> : <Camera className="text-muted" />}
-            </span>
-            <span><b className="block text-[15px]">Profile photo <span className="font-normal muted">(optional)</span></b><span className="text-sm text-green-dark">{photo ? 'Change photo' : 'Add a photo'}</span><span className="block text-xs muted">Profiles with a photo get more bookings</span></span>
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
-          </label>
-          <StageNameField value={f.stageName} onChange={(v) => set('stageName', v)} error={errs.stageName} setError={(m) => setErrs((o) => ({ ...o, stageName: m }))} />
-          <Field label="Full name" optional help="As on your ID. Only our team sees this.">
-            <input value={f.fullName} onChange={(e) => set('fullName', e.target.value)} className="field" autoComplete="name" />
-          </Field>
-          <div>
-            <span className="label">Email</span>
-            <div className="flex min-h-[52px] items-center rounded-[14px] border-[1.5px] border-line bg-soft px-4 text-[15px] text-muted"><span className="truncate">{email}</span></div>
+        <div className="mt-5 grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
+          <div className="grid gap-4 lg:gap-5">
+            <Block icon={<UserRound size={20} />} title="You" sub={email}>
+              <label className="flex cursor-pointer items-center gap-4">
+                <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-dashed border-line bg-soft">
+                  {preview ? <img src={preview} alt="" className="size-full object-cover" /> : <Camera className="text-muted" />}
+                </span>
+                <span><b className="block text-[15px]">Profile photo <span className="font-normal muted">(optional)</span></b><span className="text-sm font-semibold text-green-dark">{photo ? 'Change photo' : 'Add a photo'}</span><span className="block text-xs muted">Profiles with a photo get more bookings</span></span>
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+              </label>
+              <StageNameField value={f.stageName} onChange={(v) => set('stageName', v)} error={errs.stageName} setError={(m) => setErrs((o) => ({ ...o, stageName: m }))} />
+              <Field label="Full name" optional help="As on your ID. Only our team sees this.">
+                <input value={f.fullName} onChange={(e) => set('fullName', e.target.value)} className="field" autoComplete="name" />
+              </Field>
+              <div><span className="label">You perform as</span><Chips options={PERFORMER_TYPES} value={[f.performerType]} onChange={(v) => set('performerType', v[0])} multi={false} /></div>
+            </Block>
+
+            <Block icon={<AtSign size={20} />} title="Social & contact" sub="Contact details stay private">
+              <Field label="Instagram ID or link" optional error={errs.instagram}>
+                <Prefixed prefix="@"><input value={f.instagram} onChange={(e) => set('instagram', e.target.value)} className="field !rounded-l-none" placeholder="yourname or instagram.com/yourname" autoCapitalize="off" autoCorrect="off" aria-invalid={!!errs.instagram} /></Prefixed>
+              </Field>
+              <Field label="WhatsApp number" optional error={errs.whatsapp} help="Our team uses this to send you gig requests.">
+                <Prefixed prefix="+91"><input value={f.whatsapp} onChange={(e) => set('whatsapp', digits(e.target.value))} inputMode="numeric" autoComplete="tel-national" className="field !rounded-l-none" aria-invalid={!!errs.whatsapp} /></Prefixed>
+              </Field>
+              <label className="-mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
+                <input type="checkbox" checked={f.callSame} onChange={(e) => set('callSame', e.target.checked)} className="size-5 accent-[#17a34a]" /> Same number for calls
+              </label>
+              {!f.callSame && (
+                <Field label="Calling number" optional error={errs.phone}>
+                  <Prefixed prefix={<Phone size={16} />}><input value={f.phone} onChange={(e) => set('phone', digits(e.target.value))} inputMode="numeric" className="field !rounded-l-none" aria-invalid={!!errs.phone} /></Prefixed>
+                </Field>
+              )}
+              <Field label="YouTube" optional error={errs.youtube} help="Your channel or a performance video">
+                <Prefixed prefix={<PlayCircle size={17} />}><input value={f.youtube} onChange={(e) => set('youtube', e.target.value)} className="field !rounded-l-none" placeholder="youtube.com/@yourchannel" inputMode="url" autoCapitalize="off" autoCorrect="off" aria-invalid={!!errs.youtube} /></Prefixed>
+              </Field>
+            </Block>
           </div>
-          <div><span className="label">You perform as</span><Chips options={PERFORMER_TYPES} value={[f.performerType]} onChange={(v) => set('performerType', v[0])} multi={false} /></div>
-        </div>
 
-        <div className="card mt-4 grid gap-5 p-5">
-          <Field label="Mobile number" optional error={errs.phone} help="Private. Used by our team only, never shown to clients.">
-            <div className="flex"><span className="grid place-items-center rounded-l-[14px] border-[1.5px] border-r-0 border-line bg-soft px-3 text-[15px] font-medium">+91</span>
-              <input value={f.phone} onChange={(e) => set('phone', digits(e.target.value))} inputMode="numeric" autoComplete="tel-national" className="field !rounded-l-none" aria-invalid={!!errs.phone} /></div>
-          </Field>
-          <label className="-mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
-            <input type="checkbox" checked={f.whatsappSame} onChange={(e) => set('whatsappSame', e.target.checked)} className="size-5 accent-[#17a34a]" /> Same number on WhatsApp
-          </label>
-          {!f.whatsappSame && <Field label="WhatsApp number" optional error={errs.whatsapp}><input value={f.whatsapp} onChange={(e) => set('whatsapp', digits(e.target.value))} inputMode="numeric" className="field" aria-invalid={!!errs.whatsapp} /></Field>}
-          <Field label="Instagram" optional error={errs.instagram} help="Profile link or @username">
-            <input value={f.instagram} onChange={(e) => set('instagram', e.target.value)} className="field" placeholder="instagram.com/yourname" autoCapitalize="off" autoCorrect="off" aria-invalid={!!errs.instagram} />
-          </Field>
-          <Field label="YouTube" optional error={errs.youtube} help="Your channel or a performance video">
-            <input value={f.youtube} onChange={(e) => set('youtube', e.target.value)} className="field" placeholder="youtube.com/@yourchannel" inputMode="url" autoCapitalize="off" autoCorrect="off" aria-invalid={!!errs.youtube} />
-          </Field>
-        </div>
-
-        <div className="card mt-4 grid gap-5 p-5">
-          <Field label="About you" optional error={errs.bio} help={`${f.bio.length}/600 · Your music training or education, where you have performed, your style`}>
-            <textarea value={f.bio} onChange={(e) => set('bio', e.target.value)} maxLength={600} className="field !min-h-32" aria-invalid={!!errs.bio} />
-          </Field>
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Years performing" optional><input value={f.experienceYears} onChange={(e) => set('experienceYears', e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" className="field" /></Field>
-            <Field label="Based in"><select value={f.city} onChange={(e) => set('city', e.target.value)} className="field">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
-          </div>
+          <Block icon={<Music2 size={20} />} title="Your music" sub="Helps clients find you">
+            <div><span className="label">What do you sing? <span className="font-normal text-muted">(optional)</span></span><Chips options={GENRES} value={f.genres} onChange={(v) => set('genres', v)} /></div>
+            <div><span className="label">Languages <span className="font-normal text-muted">(optional)</span></span><Chips options={LANGS} value={f.languages} onChange={(v) => set('languages', v)} /></div>
+            <div><span className="label">Events you play <span className="font-normal text-muted">(optional)</span></span><Chips options={EVENTS} value={f.eventTypes} onChange={(v) => set('eventTypes', v)} /></div>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Years singing"><input value={f.experienceYears} onChange={(e) => set('experienceYears', e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" className="field" placeholder="e.g. 5" /></Field>
+              <Field label="Based in"><select value={f.city} onChange={(e) => set('city', e.target.value)} className="field">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
+            </div>
+            <Field label="About you" optional error={errs.bio} help={`${f.bio.length}/600 · Music training or education, where you have performed, your style`}>
+              <textarea value={f.bio} onChange={(e) => set('bio', e.target.value)} maxLength={600} className="field !min-h-36" placeholder="e.g. Trained in Hindustani classical for 6 years. I perform Bollywood and Sufi at hotels in Shimla." aria-invalid={!!errs.bio} />
+            </Field>
+          </Block>
         </div>
 
         <p className="mt-4 px-1 text-sm muted">By continuing you agree that clients you meet through LiveSinger Shimla book you only through the platform. You will get the full artist contract after approval.</p>
