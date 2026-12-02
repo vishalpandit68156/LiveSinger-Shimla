@@ -26,7 +26,7 @@ function blobToDataUrl(b: Blob) {
 
 export const demoRepo: Repo = {
   live: false,
-  async publicSingers() { return load().singers.filter((s) => s.status === 'approved' && s.packages.length > 0) }, // no prices = not bookable yet
+  async publicSingers() { return load().singers.filter((s) => s.status === 'approved') },
   async reviews() { return load().reviews },
   async createBooking(b) {
     await wait()

@@ -33,7 +33,7 @@ async function userId() { const { data } = await sb!.auth.getUser(); if (!data.u
 
 export const supabaseRepo: Repo = {
   live: true,
-  async publicSingers() { return (must(await sb!.from('singers').select(SEL).eq('status', 'approved').order('rating', { ascending: false })) as Row[]).map(toSinger).filter((s) => s.packages.length > 0) },
+  async publicSingers() { return (must(await sb!.from('singers').select(SEL).eq('status', 'approved').order('rating', { ascending: false })) as Row[]).map(toSinger) }, // singers without a price show "Price on request"
   async reviews() {
     return (must(await sb!.from('reviews').select('*').eq('approved', true).order('created_at', { ascending: false }).limit(500)) as Row[])
       .map((r): Review => ({ id: r.id, singerId: r.singer_id, author: r.author, org: r.org, rating: r.rating, text: r.text, date: r.created_at }))
