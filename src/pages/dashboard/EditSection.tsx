@@ -76,7 +76,7 @@ function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivat
   let body: ReactNode = <p className="muted">Unknown section.</p>
   if (section === 'basic') body = <>
     <Field label="Full name" help="Private, as on your ID"><input className="field" value={q.fullName} onChange={(e) => uq('fullName', e.target.value)} /></Field>
-    <Field label="Stage name" help="Shown to clients"><input className="field" value={d.stageName} onChange={(e) => up('stageName', e.target.value)} /></Field>
+    <Field label="Stage name" help="Shown to clients. Must be unique on the website."><input className="field" value={d.stageName} onChange={(e) => up('stageName', e.target.value)} /></Field>
     <div><span className="label">You perform as</span><Chips options={PERFORMER_TYPES} value={[d.performerType]} onChange={(v) => up('performerType', v[0])} multi={false} /></div>
     <Field label="Mobile number" help="Private"><input className="field" inputMode="numeric" value={q.phone} onChange={(e) => uq('phone', e.target.value.replace(/\D/g, '').slice(0, 10))} /></Field>
     <Field label="WhatsApp number" optional help="Private"><input className="field" inputMode="numeric" value={q.whatsapp ?? ''} onChange={(e) => uq('whatsapp', e.target.value.replace(/\D/g, '').slice(0, 10))} /></Field>

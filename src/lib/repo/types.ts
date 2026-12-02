@@ -3,7 +3,7 @@ import type { Activity, Booking, EmailLog, Feedback, PerformerType, Review, Sing
 export type BasicRegistration = {
   fullName: string; stageName: string; phone: string; whatsappSame: boolean; whatsapp: string
   instagram: string; performerType: PerformerType; city: string; photo?: File | null
-  /** Works without login: the profile links to the login with this email later. */
+  /** The verified login email (the account's username). */
   email: string
 }
 export type BookingInput = Omit<Booking, 'id' | 'code' | 'paymentStatus' | 'status' | 'createdAt'>
@@ -16,6 +16,8 @@ export interface Repo {
   reviews(): Promise<Review[]>
   createBooking(b: BookingInput): Promise<{ code: string }>
   trackView(singerId: string): void
+  /** Stage names are unique across the site (case-insensitive). */
+  stageNameAvailable(name: string, excludeId?: string): Promise<boolean>
   // singer (logged in)
   mine(): Promise<{ singer: Singer; priv: SingerPrivate } | null>
   register(b: BasicRegistration): Promise<{ slug: string }>

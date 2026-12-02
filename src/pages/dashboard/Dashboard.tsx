@@ -1,9 +1,11 @@
 import qrcode from 'qrcode-generator'
-import { AlertCircle, X, CalendarCheck, CalendarDays, CheckCircle2, ChevronRight, Circle, Clock, Copy, Download, Eye, Home, IndianRupee, Lightbulb, LifeBuoy, Mail, MapPin, MessageCircle, PartyPopper, Send, Share2, Star, UserRound, Users } from 'lucide-react'
+import { AlertCircle, X, CalendarCheck, CalendarDays, CheckCircle2, ChevronRight, Circle, Clock, Copy, Download, Eye, Home, IndianRupee, KeyRound, Lightbulb, LifeBuoy, Mail, MapPin, MessageCircle, PartyPopper, Send, Share2, Star, UserRound, Users } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { DashShell, Empty, Panel, Stat, type NavItem } from '../../components/DashShell'
 import { LoginForm } from '../../components/LoginForm'
 import { Photo } from '../../components/Photo'
+import { SetPasswordModal } from '../../components/Password'
+import { useAuth } from '../../lib/auth'
 import { Progress, StatusBadge, Verified } from '../../components/ui'
 import { inr, minPrice } from '../../data/catalog'
 import type { Singer, SingerBooking, SingerPrivate } from '../../data/types'
@@ -232,6 +234,7 @@ function ProfileTab({ s, p }: { s: Singer; p: SingerPrivate }) {
           </div>
         </div>
         {s.status === 'approved' ? <Link to={paths.singer(s.slug)} className="btn btn-outline">Open my public page</Link> : <p className="text-center text-sm muted">Your public page goes live after approval.</p>}
+        <PasswordCard email={p.email} />
       </div>
       <Panel title={`Profile sections · ${pct}%`}>
         <ul className="divide-y divide-line">
@@ -247,6 +250,24 @@ function ProfileTab({ s, p }: { s: Singer; p: SingerPrivate }) {
           ))}
         </ul>
       </Panel>
+    </div>
+  )
+}
+
+/* ───────── Login & password ───────── */
+function PasswordCard({ email }: { email: string }) {
+  const { hasPassword } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [saved, setSaved] = useState(false)
+  return (
+    <div className="card p-4" id="password">
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-soft"><KeyRound size={18} /></span>
+        <span className="min-w-0 flex-1"><b className="block text-[15px]">Login & password</b><span className="block truncate text-sm muted">{email}</span></span>
+      </div>
+      <p className={`mt-3 text-sm ${hasPassword ? 'muted' : 'font-medium text-amber-800'}`}>{saved ? 'Password saved.' : hasPassword ? 'You can log in with your password or an email code.' : 'No password yet. You log in with an email code.'}</p>
+      <button onClick={() => setOpen(true)} className="btn btn-outline btn-sm mt-3 w-full">{hasPassword ? 'Change password' : 'Set a password'}</button>
+      {open && <SetPasswordModal onClose={() => setOpen(false)} onSaved={() => { setOpen(false); setSaved(true) }} />}
     </div>
   )
 }
