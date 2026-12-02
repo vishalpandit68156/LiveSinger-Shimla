@@ -1,4 +1,4 @@
-import { Home, LayoutDashboard, LogIn, LogOut, Mic, Search, ShieldCheck, User } from 'lucide-react'
+import { Home, LayoutDashboard, LogIn, LogOut, Mic, Search, User } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { LANDINGS } from '../data/catalog'
 import { useAuth } from '../lib/auth'
@@ -44,8 +44,6 @@ function AccountButton() {
         <div role="menu" className="card sheet-in absolute right-0 top-12 z-50 w-60 p-1.5" onClick={() => setOpen(false)}>
           <div className="px-3 pb-2 pt-1.5"><span className="block text-xs muted">Signed in as</span><span className="block truncate text-sm font-semibold">{email}</span></div>
           <div className="mb-1 border-t border-line" />
-          {isAdmin && <Link to={paths.admin} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-soft"><ShieldCheck size={16} /> Admin dashboard</Link>}
-          <Link to={paths.dashboard} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-soft"><LayoutDashboard size={16} /> Singer dashboard</Link>
           <button onClick={() => logout()} className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-medium text-red-700 hover:bg-red-50"><LogOut size={16} /> Log out</button>
         </div>
       )}
