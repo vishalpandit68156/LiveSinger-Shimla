@@ -2,7 +2,7 @@ import { CheckCircle2, Lock } from 'lucide-react'
 import { useState } from 'react'
 import { Photo } from '../components/Photo'
 import { AppBar, Field } from '../components/ui'
-import { ADVANCE_PCT, EVENTS, inr } from '../data/catalog'
+import { ADVANCE_PCT, EVENTS, inr, MULTI_NIGHT } from '../data/catalog'
 import type { EventType, Singer } from '../data/types'
 import { repo } from '../lib/repo'
 import { Link, paths } from '../lib/router'
@@ -69,7 +69,7 @@ export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
         <div className="card flex items-center gap-3 p-3">
           <Photo src={s.avatar} alt="" name={s.stageName} className="size-14 shrink-0 rounded-xl" />
           <div className="flex-1"><b className="block text-[15px]">{p.name}</b><span className="text-sm muted">{p.durationHrs} hours · {s.stageName}</span></div>
-          <div className="text-right"><b className="block">{inr(p.price)}</b><span className="text-xs font-semibold text-green-dark">{inr(adv)} advance</span></div>
+          <div className="text-right"><b className="block">{inr(p.price)}<span className="text-xs font-medium muted"> / night</span></b><span className="text-xs font-semibold text-green-dark">{inr(adv)} advance</span></div>
         </div>
         <div className="mt-4 flex gap-1.5" aria-label={`Step ${at + 1} of 4`}>{STEPS.map((x, i) => <span key={x} className={`h-1.5 flex-1 rounded-full ${i <= at ? 'bg-green' : 'bg-line'}`} />)}</div>
         <p className="mt-2 text-sm font-semibold">Step {at + 1} of 4 · {STEPS[at]}</p>
@@ -88,9 +88,10 @@ export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
             <label key={x.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-[1.5px] p-4 transition ${f.pkg === x.id ? 'border-green bg-mint/50' : 'border-line'}`}>
               <input type="radio" name="pkg" checked={f.pkg === x.id} onChange={() => setF({ ...f, pkg: x.id })} className="mt-1 size-5 accent-[#17a34a]" />
               <span className="flex-1"><b className="block">{x.name}</b><span className="text-sm muted">{x.durationHrs} hours · {x.includes.join(', ')}</span></span>
-              <b className="whitespace-nowrap">{inr(x.price)}</b>
+              <b className="whitespace-nowrap">{inr(x.price)}<span className="block text-right text-xs font-medium muted">per night</span></b>
             </label>
           ))}
+          {at === 1 && <p className="rounded-2xl bg-mint/60 px-4 py-3 text-sm font-medium text-green-dark">Prices are for one night. {MULTI_NIGHT} Tell us in the notes and our team will call you.</p>}
           {at === 2 && <>
             <Field label="Your name" error={errs.name}><input value={f.name} onChange={set('name')} className="field" autoComplete="name" aria-invalid={!!errs.name} /></Field>
             <Field label="Hotel or company" optional><input value={f.org} onChange={set('org')} className="field" autoComplete="organization" /></Field>
@@ -103,7 +104,7 @@ export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
           </>}
           {at === 3 && <>
             <dl className="divide-y divide-line text-[15px]">
-              {[['Singer', s.stageName], ['Package', `${p.name} · ${p.durationHrs} hours`], ['Date', `${new Date(f.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} at ${f.time}`], ['Venue', f.venue], ['Contact', `${f.name}, +91 ${f.phone}`], ['Total', inr(p.price)], [`Advance (${ADVANCE_PCT}%)`, inr(adv)], ['After the show', inr(p.price - adv)]].map(([a, b]) => (
+              {[['Singer', s.stageName], ['Package', `${p.name} · ${p.durationHrs} hours`], ['Date', `${new Date(f.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} at ${f.time}`], ['Venue', f.venue], ['Contact', `${f.name}, +91 ${f.phone}`], ['Total (1 night)', inr(p.price)], [`Advance (${ADVANCE_PCT}%)`, inr(adv)], ['After the show', inr(p.price - adv)]].map(([a, b]) => (
                 <div key={a} className="flex justify-between gap-4 py-2.5"><dt className="muted">{a}</dt><dd className={`text-right font-semibold ${a.startsWith('Advance') ? 'text-green-dark' : ''}`}>{b}</dd></div>
               ))}
             </dl>

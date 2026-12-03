@@ -4,6 +4,8 @@ export const GENRES: Genre[] = ['Bollywood', 'Sufi', 'Pahari Folk', 'Ghazal', 'P
 export const EVENTS: EventType[] = ['Hotel & Resort', 'Wedding', 'Corporate Event', 'Cafe & Restaurant', 'Private Party', 'Festival']
 export const PERFORMER_TYPES: PerformerType[] = ['Solo singer', 'Duo', 'Band']
 export const ADVANCE_PCT = 30
+/** Prices are for one night. Longer bookings are priced by talking to the team. */
+export const MULTI_NIGHT = 'More than one night? Price on discussion.'
 export const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN')
 export const minPrice = (p: { price: number }[]) => (p.length ? Math.min(...p.map((x) => x.price)) : 0)
 

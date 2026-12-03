@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Photo } from '../components/Photo'
 import { StoryViewer } from '../components/StoryViewer'
 import { Stars, Verified } from '../components/ui'
-import { ADVANCE_PCT, inr, minPrice } from '../data/catalog'
+import { ADVANCE_PCT, inr, minPrice, MULTI_NIGHT } from '../data/catalog'
 import type { Singer } from '../data/types'
 import { usePublic } from '../lib/data'
 import { repo } from '../lib/repo'
@@ -39,7 +39,7 @@ export default function SingerPage({ s }: { s: Singer }) {
 
   return (
     <div className="pb-20 md:pb-0">
-      <Seo title={`${s.stageName} – ${main} ${s.performerType === 'Band' ? 'Band' : 'Singer'} in Shimla | Book Online`} description={`${s.stageName} is a verified ${s.genres.slice(0, 2).join(' & ')} ${s.performerType.toLowerCase()} in ${s.city}. ${s.tagline}. ${priced ? `Packages from ${inr(from)}. ` : ''}Book online with LiveSinger Shimla.`} path={paths.singer(s.slug)} image={s.cover || s.avatar}
+      <Seo title={`${s.stageName} – ${main} ${s.performerType === 'Band' ? 'Band' : 'Singer'} in Shimla | Book Online`} description={`${s.stageName} is a verified ${s.genres.slice(0, 2).join(' & ')} ${s.performerType.toLowerCase()} in ${s.city}. ${s.tagline}. ${priced ? `From ${inr(from)} per night. ` : ''}Book online with LiveSinger Shimla.`} path={paths.singer(s.slug)} image={s.cover || s.avatar}
         jsonLd={[personLd(s, rv), crumbsLd([['Home', '/'], ['Singers', paths.singers], [s.stageName, paths.singer(s.slug)]])]} />
 
       <div className="wrap pt-4 sm:pt-6">
@@ -97,12 +97,13 @@ export default function SingerPage({ s }: { s: Singer }) {
                     <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm muted">{p.includes.map((x) => <li key={x} className="flex items-center gap-1"><Check size={14} className="text-green" />{x}</li>)}</ul>
                   </div>
                   <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                    <b className="text-[22px]">{inr(p.price)}</b>
+                    <b className="text-[22px]">{inr(p.price)}<span className="text-sm font-medium muted"> / night</span></b>
                     <Link to={paths.book(s.slug, p.id)} className="btn btn-primary btn-sm">Select</Link>
                   </div>
                 </div>
               ))}
             </div>
+            {priced && <p className="mt-3 flex items-center gap-2 rounded-2xl bg-mint/60 px-4 py-3 text-sm font-medium text-green-dark"><Check size={16} className="shrink-0" /> Prices are for one night. {MULTI_NIGHT}</p>}
           </section>
 
           {s.gallery.length > 0 && (
@@ -124,8 +125,9 @@ export default function SingerPage({ s }: { s: Singer }) {
 
         <aside className="hidden lg:block">
           <div className="card sticky top-24 mt-6 p-5">
-            <p className="text-sm muted">{priced ? 'Packages from' : 'Price'}</p>
-            <p className="text-[28px] font-extrabold">{priced ? inr(from) : 'On request'}</p>
+            <p className="text-sm muted">Price</p>
+            <p className="text-[28px] font-extrabold">{priced ? <>{inr(from)}<span className="text-base font-medium muted"> / night</span></> : 'On request'}</p>
+            {priced && <p className="mt-1 text-sm font-medium text-green-dark">{MULTI_NIGHT}</p>}
             {priced ? <Link to={paths.book(s.slug)} className="btn btn-primary mt-4 w-full">Check availability</Link> : <a href={ask} className="btn btn-primary mt-4 w-full"><Mail size={18} /> Ask for price</a>}
             <ul className="mt-4 space-y-2 text-sm muted">
               <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green" /> Pay only {ADVANCE_PCT}% to confirm</li>
@@ -138,7 +140,7 @@ export default function SingerPage({ s }: { s: Singer }) {
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 py-3 lg:hidden" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
         <div className="flex items-center gap-3">
-          <div className="flex-1"><p className="text-xs muted">{priced ? 'From' : 'Price'}</p><p className="text-lg font-extrabold leading-tight">{priced ? inr(from) : 'On request'}</p></div>
+          <div className="flex-1"><p className="text-xs muted">Price</p><p className="text-lg font-extrabold leading-tight">{priced ? <>{inr(from)}<span className="text-sm font-medium muted"> / night</span></> : 'On request'}</p></div>
           {priced ? <Link to={paths.book(s.slug)} className="btn btn-primary flex-1">Check availability</Link> : <a href={ask} className="btn btn-primary flex-1"><Mail size={18} /> Ask for price</a>}
         </div>
       </div>

@@ -250,14 +250,14 @@ function ProfileStep({ email }: { email: string }) {
           <div className="grid gap-4 lg:gap-5">
           <Block icon={<IndianRupee size={20} />} title="Your price" sub="Clients see this on your profile">
             <div className="grid grid-cols-[1fr_110px] gap-4">
-              <Field label="Price for one night" error={errs.price}>
+              <Field label="Your price for 1 night" error={errs.price}>
                 <Prefixed prefix="₹"><input value={f.price ? Number(f.price).toLocaleString('en-IN') : ''} onChange={(e) => set('price', e.target.value.replace(/\D/g, '').slice(0, 7))} inputMode="numeric" className="field !rounded-l-none" placeholder="e.g. 15,000" aria-invalid={!!errs.price} /></Prefixed>
               </Field>
               <Field label="Hours" error={errs.hours}>
                 <input value={f.hours} onChange={(e) => set('hours', e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" className="field" aria-invalid={!!errs.hours} />
               </Field>
             </div>
-            <p className="-mt-2 text-sm muted">You can add more packages (wedding, 2 nights…) later in your dashboard.</p>
+            <p className="-mt-2 rounded-xl bg-soft px-3 py-2 text-sm muted">Clients see this as <b className="text-ink">{f.price ? `₹${Number(f.price).toLocaleString('en-IN')}` : '₹…'} / night</b>. For more than one night, the price is discussed with the client through our team.</p>
           </Block>
           <Block icon={<Music2 size={20} />} title="Your music" sub="Helps clients find you">
             <div><span className="label">What do you sing? <span className="font-normal text-muted">(optional)</span></span><Chips options={GENRES} value={f.genres} onChange={(v) => set('genres', v)} /></div>
