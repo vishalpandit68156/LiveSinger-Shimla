@@ -12,13 +12,14 @@ import Join from './pages/Join'
 import Login from './pages/Login'
 import ResetPassword from './pages/ResetPassword'
 import { PasswordNudge } from './components/Password'
+import { JoinPrompt } from './components/JoinPrompt'
 import SingerPage from './pages/SingerPage'
 import Singers, { LandingPage } from './pages/Singers'
 import { HowItWorks, NotFound } from './pages/Static'
 import { Header } from './components/Layout'
 
 export default function App() {
-  return <><Page /><PasswordNudge /></>
+  return <><Page /><PasswordNudge /><JoinPrompt /></>
 }
 
 function Page() {
