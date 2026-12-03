@@ -29,6 +29,8 @@ export interface Repo {
   adminSingers(): Promise<{ singer: Singer; priv: SingerPrivate | null }[]>
   adminSinger(id: string): Promise<AdminSinger | null>
   setStatus(id: string, status: SingerStatus, note?: string): Promise<void>
+  /** Permanently removes the singer, their bookings, photos and login account. Admin only. */
+  deleteSinger(id: string): Promise<void>
   adminBookings(): Promise<Booking[]>
   adminFeedback(): Promise<Feedback[]>
   updateBooking(id: string, patch: Partial<Pick<Booking, 'status' | 'paymentStatus'>>): Promise<void>

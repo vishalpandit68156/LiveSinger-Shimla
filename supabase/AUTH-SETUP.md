@@ -3,7 +3,7 @@
 Passwords, email codes, reset links and rate limits are all handled by Supabase Auth.
 Passwords are hashed by Supabase (bcrypt); the site never stores them.
 
-1. **SQL Editor** → run `migrations/005_verified_signup_unique_stage_name.sql` (unique stage names) and `006_optional_phone.sql` (mobile number optional at signup).
+1. **SQL Editor** → run `migrations/005_verified_signup_unique_stage_name.sql` (unique stage names) and `006_optional_phone.sql` (mobile number optional at signup) and `007_admin_delete_singer.sql` (admin can delete singers).
 2. **Authentication → URL Configuration → Redirect URLs** → add `https://livesingershimla.com/reset-password` (and `https://www.livesingershimla.com/reset-password` if www is used).
 3. **Authentication → Emails → Templates → Reset Password** → paste `templates/reset-password.html`, subject `Reset your LiveSinger Shimla password`.
 4. **Authentication → Sign In / Providers → Email**
