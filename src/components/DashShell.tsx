@@ -5,7 +5,7 @@ import { Link, navigate, usePath } from '../lib/router'
 import { Logo } from './Layout'
 import { Photo } from './Photo'
 
-export type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; exact?: boolean; mobile?: boolean }
+export type NavItem = { to: string; label: string; icon: LucideIcon; badge?: number; exact?: boolean; mobile?: boolean; tour?: string }
 
 const isOn = (path: string, n: NavItem) => (n.exact ? path === n.to : path === n.to || path.startsWith(n.to + '/'))
 
@@ -23,7 +23,7 @@ export function DashShell({ nav, title, user, children, action }: { nav: NavItem
           {nav.map((n) => {
             const on = isOn(path, n)
             return (
-              <Link key={n.to} to={n.to} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition ${on ? 'bg-mint text-green-dark' : 'text-muted hover:bg-soft hover:text-ink'}`}>
+              <Link key={n.to} to={n.to} data-tour={n.tour} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition ${on ? 'bg-mint text-green-dark' : 'text-muted hover:bg-soft hover:text-ink'}`}>
                 <n.icon size={19} strokeWidth={on ? 2.4 : 2} /> <span className="flex-1">{n.label}</span>
                 {!!n.badge && <span className="grid min-w-6 place-items-center rounded-full bg-green px-1.5 text-xs font-bold text-white">{n.badge}</span>}
               </Link>
@@ -57,7 +57,7 @@ export function DashShell({ nav, title, user, children, action }: { nav: NavItem
           {mobileNav.map((n) => {
             const on = isOn(path, n)
             return (
-              <Link key={n.to} to={n.to} className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold ${on ? 'text-green-dark' : 'text-muted'}`}>
+              <Link key={n.to} to={n.to} data-tour={n.tour} className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold ${on ? 'text-green-dark' : 'text-muted'}`}>
                 <n.icon size={21} strokeWidth={on ? 2.4 : 2} />{n.label}
                 {!!n.badge && <span className="absolute right-[calc(50%-20px)] top-1.5 grid min-w-[18px] place-items-center rounded-full bg-green px-1 text-[10px] font-bold text-white">{n.badge}</span>}
               </Link>
@@ -80,9 +80,9 @@ export function Stat({ label, value, sub, tone = 'ink', icon: I }: { label: stri
   )
 }
 
-export function Panel({ title, action, children, className = '' }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({ title, action, children, className = '', tour }: { title?: string; action?: ReactNode; children: ReactNode; className?: string; tour?: string }) {
   return (
-    <section className={`card overflow-hidden ${className}`}>
+    <section data-tour={tour} className={`card overflow-hidden ${className}`}>
       {title && <div className="flex min-h-[52px] items-center justify-between gap-3 border-b border-line px-4"><h2 className="font-bold">{title}</h2>{action}</div>}
       {children}
     </section>

@@ -1,10 +1,11 @@
 import qrcode from 'qrcode-generator'
-import { AlertCircle, X, CalendarCheck, CalendarDays, CheckCircle2, ChevronRight, Circle, Clock, Copy, Download, Eye, Home, IndianRupee, KeyRound, Lightbulb, LifeBuoy, Mail, MapPin, MessageCircle, PartyPopper, Send, Share2, Star, UserRound, Users } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { AlertCircle, X, CalendarCheck, CalendarDays, CheckCircle2, ChevronRight, Circle, Compass, Clock, Copy, Download, Eye, Home, IndianRupee, KeyRound, Lightbulb, LifeBuoy, Mail, MapPin, MessageCircle, PartyPopper, Send, Share2, Star, UserRound, Users } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { DashShell, Empty, Panel, Stat, type NavItem } from '../../components/DashShell'
 import { LoginForm } from '../../components/LoginForm'
 import { Photo } from '../../components/Photo'
 import { SetPasswordModal } from '../../components/Password'
+import { Tour, type TourStep } from '../../components/Tour'
 import { useAuth } from '../../lib/auth'
 import { Progress, StatusBadge, Verified } from '../../components/ui'
 import { inr, minPrice } from '../../data/catalog'
@@ -15,6 +16,19 @@ import { Link, navigate, paths } from '../../lib/router'
 import { Seo } from '../../lib/seo'
 import { SITE_EMAIL, SITE_URL } from '../../lib/site'
 import { useMine } from './useMine'
+
+/* ───────── First-visit guide tour ───────── */
+const tourKey = (id: string) => `lss_tour_done_${id}`
+const tourDone = (id: string) => { try { return localStorage.getItem(tourKey(id)) === '1' } catch { return true } }
+const TOUR: TourStep[] = [
+  { target: 'status', title: 'Your profile status', text: 'See here if your profile is under review or live. We email you as soon as it is approved.' },
+  { target: 'progress', title: 'Finish your profile', text: 'Tap the next step to add photos, songs and prices. Complete profiles get many more bookings.' },
+  { target: 'stats', title: 'Your numbers', text: 'Profile views, upcoming gigs and your earnings show up here.' },
+  { target: 'nav-profile', title: 'Edit your profile', text: 'Change your photos, prices, songs and password anytime from here.' },
+  { target: 'nav-gigs', title: 'Your gigs', text: 'Every confirmed booking with date, venue and your payout.' },
+  { target: 'nav-share', title: 'Share your link', text: 'Copy your booking link or QR code for Instagram and WhatsApp.' },
+  { target: 'nav-help', title: 'Need help?', text: 'Read common questions or message our team. You can replay this guide from here too.' },
+]
 
 export function NeedLogin({ next }: { next: string }) {
   useEffect(() => { try { sessionStorage.setItem('lss_next', next) } catch { /* ignore */ } }, [next])
@@ -34,6 +48,15 @@ export default function Dashboard({ tab }: { tab: string }) {
   const [gigs, setGigs] = useState<SingerBooking[] | null>(null)
   useEffect(() => { if (!loading && email && !s) navigate(paths.join, true) }, [loading, email, s])
   useEffect(() => { if (s) repo.myBookings().then(setGigs).catch(() => setGigs([])) }, [s])
+  const [tour, setTour] = useState(false)
+  const singerId = s?.id
+  useEffect(() => {
+    if (!singerId || tab !== 'home' || tourDone(singerId)) return
+    // Wait for the page to settle and for any popup (e.g. set-password) to close first.
+    const t = setInterval(() => { if (!document.querySelector('[data-modal]')) { clearInterval(t); setTour(true) } }, 700)
+    return () => clearInterval(t)
+  }, [singerId, tab])
+  const endTour = useCallback(() => { setTour(false); if (singerId) try { localStorage.setItem(tourKey(singerId), '1') } catch { /* ignore */ } }, [singerId])
 
   if (!loading && !email) return <NeedLogin next={paths.dashboard} />
   if (loading || !s || !priv) return <p className="py-24 text-center muted">Loading your dashboard…</p>
@@ -41,19 +64,19 @@ export default function Dashboard({ tab }: { tab: string }) {
   const upcoming = (gigs ?? []).filter((g) => g.status === 'confirmed' && g.eventDate >= today()).sort((a, b) => a.eventDate.localeCompare(b.eventDate))
   const nav: NavItem[] = [
     { to: paths.dashboard, label: 'Home', icon: Home, exact: true },
-    { to: '/dashboard/profile', label: 'Profile', icon: UserRound },
-    { to: '/dashboard/bookings', label: 'Gigs', icon: CalendarDays, badge: upcoming.length || undefined },
-    { to: '/dashboard/share', label: 'Share', icon: Share2 },
-    { to: '/dashboard/help', label: 'Help', icon: LifeBuoy },
+    { to: '/dashboard/profile', label: 'Profile', icon: UserRound, tour: 'nav-profile' },
+    { to: '/dashboard/bookings', label: 'Gigs', icon: CalendarDays, badge: upcoming.length || undefined, tour: 'nav-gigs' },
+    { to: '/dashboard/share', label: 'Share', icon: Share2, tour: 'nav-share' },
+    { to: '/dashboard/help', label: 'Help', icon: LifeBuoy, tour: 'nav-help' },
   ]
-  const body = tab === 'profile' ? <ProfileTab s={s} p={priv} /> : tab === 'bookings' ? <GigsTab gigs={gigs} /> : tab === 'share' ? <ShareTab s={s} /> : tab === 'help' ? <HelpTab /> : <HomeTab s={s} p={priv} gigs={gigs} upcoming={upcoming} />
+  const body = tab === 'profile' ? <ProfileTab s={s} p={priv} /> : tab === 'bookings' ? <GigsTab gigs={gigs} /> : tab === 'share' ? <ShareTab s={s} /> : tab === 'help' ? <HelpTab onReplay={() => { try { localStorage.removeItem(tourKey(s.id)) } catch { /* ignore */ } navigate(paths.dashboard) }} /> : <HomeTab s={s} p={priv} gigs={gigs} upcoming={upcoming} />
 
   return (
     <DashShell nav={nav} title={tab === 'home' ? `Hi, ${s.stageName.split(' ')[0]}` : TABS[tab] ?? 'Dashboard'} user={{ name: s.stageName, sub: priv.email, avatar: s.avatar }}
       action={<span className="hidden sm:inline-flex"><StatusBadge s={s.status} /></span>}>
       <Seo title="Singer dashboard – LiveSinger Shimla" description="Manage your singer profile" path={paths.dashboard} noindex />
       <div className="sheet-in" key={tab}>{body}</div>
-      <CompletionToast s={s} p={priv} />
+      {tour ? <Tour steps={TOUR} onClose={endTour} /> : (tab !== 'home' || tourDone(s.id)) && <CompletionToast s={s} p={priv} />}
     </DashShell>
   )
 }
@@ -128,10 +151,10 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
   return (
     <div className="grid gap-4">
       {welcome && <div className="card flex gap-3 border-green/30 bg-mint p-4"><PartyPopper className="shrink-0 text-green-dark" /><div><b>Welcome to LiveSinger Shimla!</b><p className="text-sm text-ink/75">Your profile is created. Complete the steps below while our team reviews it.</p></div></div>}
-      <StatusCard s={s} />
+      <div data-tour="status"><StatusCard s={s} /></div>
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-        <Panel>
+        <Panel tour="progress">
           <div className="flex items-center gap-4 p-5">
             <Progress pct={pct} size={84} />
             <div className="flex-1">
@@ -147,7 +170,7 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
             </Link>
           )}
         </Panel>
-        <div className="grid grid-cols-2 gap-3">
+        <div data-tour="stats" className="grid grid-cols-2 gap-3">
           <Stat label="Profile views" value={s.viewCount ?? 0} icon={Eye} sub={s.status === 'approved' ? 'All time' : 'Starts after approval'} />
           <Stat label="Upcoming gigs" value={upcoming.length} icon={CalendarCheck} tone={upcoming.length ? 'green' : 'ink'} />
           <Stat label="Gigs done" value={done.length} icon={Users} />
@@ -315,7 +338,7 @@ function ShareTab({ s }: { s: Singer }) {
 }
 
 /* ───────── Help ───────── */
-function HelpTab() {
+function HelpTab({ onReplay }: { onReplay: () => void }) {
   const [rating, setRating] = useState(0)
   const [msg, setMsg] = useState('')
   const [sent, setSent] = useState(false)
@@ -343,6 +366,7 @@ function HelpTab() {
           <div className="divide-y divide-line">{faq.map(([q, a]) => <details key={q} className="group px-4 py-3 [&_summary::-webkit-details-marker]:hidden"><summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 font-semibold">{q}<ChevronRight size={17} className="shrink-0 text-muted transition group-open:rotate-90" /></summary><p className="mt-2 text-[15px] muted">{a}</p></details>)}</div>
         </Panel>
         <Panel title="Talk to our team"><div className="p-4 text-[15px]"><p className="muted">We usually reply within a few hours.</p><a href={`mailto:${SITE_EMAIL}`} className="btn btn-outline btn-sm mt-3"><Mail size={15} /> {SITE_EMAIL}</a></div></Panel>
+        <Panel title="Dashboard guide"><div className="flex flex-wrap items-center gap-3 p-4 text-[15px]"><p className="flex-1 muted">New here? Take the quick tour of your dashboard again.</p><button onClick={onReplay} className="btn btn-outline btn-sm"><Compass size={15} /> Show the guide</button></div></Panel>
       </div>
     </div>
   )
