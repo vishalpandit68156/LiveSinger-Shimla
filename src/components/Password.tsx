@@ -49,7 +49,7 @@ export function SetPasswordModal({ onClose, onSaved }: { onClose: () => void; on
     addEventListener('keydown', k); return () => removeEventListener('keydown', k)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-black/45 p-4" onClick={onClose}>
+    <div data-modal className="fixed inset-0 z-[60] grid place-items-center bg-black/45 p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="setpw-title" className="sheet-in card relative w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
         <button onClick={onClose} className="absolute right-2 top-2 grid size-11 place-items-center rounded-full hover:bg-soft" aria-label="Close"><X size={20} /></button>
         <span className="grid size-12 place-items-center rounded-full bg-mint text-green-dark"><KeyRound size={22} /></span>
