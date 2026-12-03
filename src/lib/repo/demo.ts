@@ -128,6 +128,14 @@ export const demoRepo: Repo = {
     if (status === 'rejected') db.emails.push({ id: uid(), singerId: id, template: 'rejection', to: p?.email ?? '', sendAfter: now(), sentAt: now() })
     save(db)
   },
+  async deleteSinger(id) {
+    await wait()
+    const db = load()
+    db.singers = db.singers.filter((s) => s.id !== id); db.priv = db.priv.filter((p) => p.singerId !== id)
+    db.bookings = db.bookings.filter((b) => b.singerId !== id); db.reviews = db.reviews.filter((r) => r.singerId !== id)
+    db.emails = db.emails.filter((e) => e.singerId !== id); db.feedback = db.feedback.map((f) => f.singerId === id ? { ...f, singerId: undefined } : f)
+    save(db)
+  },
   async adminBookings() { return load().bookings },
   async adminFeedback() { return load().feedback },
 }

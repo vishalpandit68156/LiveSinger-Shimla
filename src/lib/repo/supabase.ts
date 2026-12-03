@@ -133,6 +133,15 @@ export const supabaseRepo: Repo = {
     return { singer: toSinger(r), priv: toPriv(one(r.singer_private)), emails: emails.map((e) => ({ id: e.id, singerId: e.singer_id, template: e.template, to: e.to_email, sendAfter: e.send_after, sentAt: e.sent_at ?? undefined })) }
   },
   async setStatus(id, status, note) { must(await sb!.from('singers').update({ status, admin_note: note || null, verified: status === 'approved' }).eq('id', id)) },
+  async deleteSinger(id) {
+    const owner = must(await sb!.rpc('admin_delete_singer', { sid: id })) as string | null
+    if (!owner) return
+    // best effort: clear the singer's uploaded files (stored under <user_id>/)
+    for (const bucket of ['singer-media', 'singer-private']) {
+      const { data } = await sb!.storage.from(bucket).list(owner, { limit: 1000 })
+      if (data?.length) await sb!.storage.from(bucket).remove(data.map((f) => `${owner}/${f.name}`))
+    }
+  },
   async adminBookings() {
     return (must(await sb!.from('bookings').select('*').order('created_at', { ascending: false }).limit(300)) as Row[]).map((r): Booking => ({
       id: r.id, code: r.code, singerId: r.singer_id, packageId: r.package_id, eventDate: r.event_date, startTime: r.start_time, eventType: r.event_type, venue: r.venue, guests: r.guests, notes: r.notes,

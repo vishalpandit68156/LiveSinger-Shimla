@@ -1,4 +1,4 @@
-import { Activity as ActivityIcon, AtSign, CalendarCheck, CalendarDays, Check, CheckCircle2, ChevronRight, Clock, IndianRupee, Inbox, LayoutGrid, Mail, MessageSquare, Phone, Search, ShieldCheck, UserPlus, Users, X } from 'lucide-react'
+import { Activity as ActivityIcon, AtSign, CalendarCheck, CalendarDays, Check, CheckCircle2, ChevronRight, Clock, IndianRupee, Inbox, LayoutGrid, Mail, MessageSquare, Phone, Search, ShieldCheck, Trash2, UserPlus, Users, X } from 'lucide-react'
 import { DashShell, Empty, Panel, Stat } from '../../components/DashShell'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Photo } from '../../components/Photo'
@@ -8,7 +8,7 @@ import type { Activity, Booking, Feedback, Singer, SingerPrivate, SingerStatus }
 import { useAuth } from '../../lib/auth'
 import { completion } from '../../lib/completion'
 import { repo, type AdminSinger } from '../../lib/repo'
-import { Link, paths } from '../../lib/router'
+import { Link, navigate, paths } from '../../lib/router'
 import { Seo } from '../../lib/seo'
 import { NeedLogin } from '../dashboard/Dashboard'
 
@@ -151,15 +151,25 @@ const TEMPLATE = { approval: 'Approval email', contract: 'Artist contract email'
 
 export function AdminSingerDetail({ id }: { id: string }) {
   const [d, setD] = useState<AdminSinger | null | undefined>(undefined)
-  const [sheet, setSheet] = useState<null | 'reject' | 'approve' | 'suspend'>(null)
+  const [sheet, setSheet] = useState<null | 'reject' | 'approve' | 'suspend' | 'delete'>(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmText, setConfirmText] = useState('')
+  const [bookingCount, setBookingCount] = useState(0)
+  const [err, setErr] = useState('')
   const load = () => repo.adminSinger(id).then(setD).catch(() => setD(null))
   useEffect(() => { load() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
   if (d === undefined) return <Shell title="Singer"><p className="muted">Loading…</p></Shell>
   if (!d) return <Shell title="Singer"><p className="muted">Singer not found.</p></Shell>
   const { singer: s, priv: p, emails } = d
   const { pct, sections } = completion(s, p)
+  const openDelete = () => { setConfirmText(''); setErr(''); setSheet('delete'); repo.adminBookings().then((b) => setBookingCount(b.filter((x) => x.singerId === s.id).length)).catch(() => {}) }
+  const remove = async () => {
+    setBusy(true); setErr('')
+    try { await repo.deleteSinger(s.id); setSheet(null); navigate('/admin/singers', true) }
+    catch (e) { setErr(e instanceof Error ? e.message : 'Could not delete. Please try again.') }
+    finally { setBusy(false) }
+  }
   const act = async (status: SingerStatus) => { setBusy(true); await repo.setStatus(s.id, status, note.trim()); setBusy(false); setSheet(null); setNote(''); load() }
   const Row = ({ k, v }: { k: string; v: ReactNode }) => <div className="flex justify-between gap-4 py-2.5 text-[15px]"><dt className="shrink-0 muted">{k}</dt><dd className="text-right font-medium">{v || <span className="muted">Not added</span>}</dd></div>
 
@@ -218,6 +228,7 @@ export function AdminSingerDetail({ id }: { id: string }) {
         <div className="flex gap-3 px-4 py-3 md:px-0">
           {s.status !== 'approved' && <><button onClick={() => setSheet('reject')} className="btn btn-outline flex-1 md:flex-none">Request changes</button><button onClick={() => setSheet('approve')} className="btn btn-primary flex-1 md:flex-none"><Check size={18} /> Approve</button></>}
           {s.status === 'approved' && <button onClick={() => setSheet('suspend')} className="btn btn-outline flex-1 !text-red-700 md:flex-none">Suspend profile</button>}
+          <button onClick={openDelete} className="btn btn-outline shrink-0 !border-red-200 !text-red-700 md:ml-auto" aria-label={`Delete ${s.stageName}`}><Trash2 size={17} /><span className="hidden sm:inline">Delete singer</span></button>
         </div>
       </div>
 
@@ -227,10 +238,19 @@ export function AdminSingerDetail({ id }: { id: string }) {
             {sheet === 'approve' && <><h2 className="text-xl font-bold">Approve {s.stageName}?</h2><p className="mt-2 text-[15px] muted">The profile goes live now. {p?.email} gets the approval email immediately and the artist contract 24 hours later.</p>{pct < 70 && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Profile is only {pct}% complete. You can still approve it.{!s.packages.length && ' It stays out of search results until the singer adds prices.'}</p>}</>}
             {sheet === 'reject' && <><h2 className="text-xl font-bold">Request changes</h2><p className="mt-1 text-[15px] muted">The singer sees this note on their dashboard and by email.</p><textarea value={note} onChange={(e) => setNote(e.target.value)} className="field mt-3" placeholder="e.g. Please add 3 clear performance photos and your prices." autoFocus /></>}
             {sheet === 'suspend' && <><h2 className="text-xl font-bold">Suspend {s.stageName}?</h2><p className="mt-1 text-[15px] muted">The public page goes offline until you approve again.</p><textarea value={note} onChange={(e) => setNote(e.target.value)} className="field mt-3" placeholder="Reason (internal and shown to singer)" /></>}
-            <div className="mt-5 flex gap-3">
+            {sheet === 'delete' && <><span className="grid size-12 place-items-center rounded-2xl bg-red-50 text-red-600"><Trash2 size={22} /></span><h2 className="mt-3 text-xl font-bold">Delete {s.stageName} permanently?</h2>
+              <p className="mt-2 text-[15px] muted">This removes the profile, photos, packages, reviews{bookingCount ? `, ${bookingCount} booking${bookingCount > 1 ? 's' : ''}` : ''} and the singer's login account. It cannot be undone.</p>
+              {s.status === 'approved' && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Only want to hide the profile for now? Use Suspend instead.</p>}
+              <label className="mt-4 block text-sm font-semibold">Type <b className="text-red-700">DELETE</b> to confirm<input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} className="field mt-1.5" autoComplete="off" autoCapitalize="characters" placeholder="DELETE" /></label>
+              {err && <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{err}</p>}
+            </>}
+            {sheet === 'delete' ? <div className="mt-5 flex gap-3">
+              <button onClick={() => setSheet(null)} className="btn btn-outline flex-1">Cancel</button>
+              <button disabled={busy || confirmText.trim().toUpperCase() !== 'DELETE'} onClick={remove} className="btn flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">{busy ? 'Deleting…' : 'Delete forever'}</button>
+            </div> : <div className="mt-5 flex gap-3">
               <button onClick={() => setSheet(null)} className="btn btn-outline flex-1">Cancel</button>
               <button disabled={busy || (sheet === 'reject' && !note.trim())} onClick={() => act(sheet === 'approve' ? 'approved' : sheet === 'reject' ? 'rejected' : 'suspended')} className={`btn flex-1 ${sheet === 'approve' ? 'btn-primary' : 'btn-dark'}`}>{busy ? 'Saving…' : sheet === 'approve' ? 'Approve' : sheet === 'reject' ? 'Send to singer' : 'Suspend'}</button>
-            </div>
+            </div>}
           </div>
         </div>
       )}
