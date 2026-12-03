@@ -36,7 +36,7 @@ export function headHtml(d: SeoData) {
     `<link rel="canonical" href="${url}">`,
     `<meta property="og:type" content="${d.type ?? 'website'}"><meta property="og:site_name" content="${SITE_NAME}">`,
     `<meta property="og:title" content="${esc(d.title)}"><meta property="og:description" content="${esc(d.description)}">`,
-    `<meta property="og:url" content="${url}"><meta property="og:image" content="${esc(img)}"><meta property="og:locale" content="en_IN">`,
+    `<meta property="og:url" content="${url}"><meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_IN">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="geo.region" content="IN-HP"><meta name="geo.placename" content="Shimla">`,
     ...(d.jsonLd ?? []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`),
@@ -45,6 +45,7 @@ export function headHtml(d: SeoData) {
 
 export const orgLd = () => ({
   '@context': 'https://schema.org', '@type': 'EntertainmentBusiness', name: SITE_NAME, url: SITE_URL, email: SITE_EMAIL,
+  logo: `${SITE_URL}/favicon.svg`, image: `${SITE_URL}/og-image.png`, priceRange: '₹₹',
   description: 'Book verified live singers and bands in Shimla for hotels, weddings and events.',
   areaServed: ['Shimla', 'Kufri', 'Mashobra', 'Chail', 'Naldehra', 'Narkanda'],
   address: { '@type': 'PostalAddress', addressLocality: 'Shimla', addressRegion: 'Himachal Pradesh', addressCountry: 'IN' },
