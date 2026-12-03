@@ -20,7 +20,7 @@ export function SingerCard({ s, i = 0 }: { s: Singer; i?: number }) {
         <p className="mt-0.5 line-clamp-1 text-sm muted">{s.genres.slice(0, 3).join(' · ')}</p>
         <p className="mt-1 flex items-center gap-1 text-sm muted"><MapPin size={13} /> {s.city}<span className="sm:hidden"> · {s.performerType}</span></p>
         <div className="mt-2 flex items-center justify-between sm:mt-3 sm:border-t sm:border-line sm:pt-3">
-          {s.packages.length ? <span className="text-sm muted">From <b className="text-[16px] text-ink">{inr(minPrice(s.packages))}</b></span> : <span className="text-sm font-semibold text-ink">Price on request</span>}
+          {s.packages.length ? <span className="text-sm muted"><b className="text-[16px] text-ink">{inr(minPrice(s.packages))}</b> / night</span> : <span className="text-sm font-semibold text-ink">Price on request</span>}
           <span className="hidden text-sm font-semibold text-green-dark sm:inline">View profile</span>
         </div>
       </div>
