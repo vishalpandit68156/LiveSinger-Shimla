@@ -11,7 +11,7 @@ import { igHandle } from '../Join'
 import { NeedLogin } from './Dashboard'
 import { useMine } from './useMine'
 
-const TITLES: Record<string, string> = { basic: 'Basic details', photo: 'Profile photo', about: 'About you', pricing: 'Pricing packages', gallery: 'Photo gallery', stories: 'Stories', payout: 'Payout details' }
+const TITLES: Record<string, string> = { basic: 'Basic details', photo: 'Profile photo', about: 'About you', pricing: 'Price per night', gallery: 'Photo gallery', stories: 'Stories', payout: 'Payout details' }
 const uid = () => Math.random().toString(36).slice(2, 9)
 
 export default function EditSection({ section }: { section: string }) {
@@ -106,14 +106,18 @@ function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivat
           <Field label="Name"><input className="field" value={x.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Solo acoustic" /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Hours"><input className="field" inputMode="numeric" value={x.durationHrs || ''} onChange={(e) => set({ durationHrs: Number(e.target.value.replace(/\D/g, '')) || 0 })} /></Field>
-            <Field label="Price (₹)"><input className="field" inputMode="numeric" value={x.price || ''} onChange={(e) => set({ price: Number(e.target.value.replace(/\D/g, '')) || 0 })} /></Field>
+            <Field label="Price for 1 night">
+              <div className="flex"><span className="grid min-w-11 place-items-center rounded-l-[14px] border-[1.5px] border-r-0 border-line bg-soft px-3 text-[15px] font-medium text-muted">₹</span>
+                <input className="field !rounded-l-none" inputMode="numeric" placeholder="e.g. 15,000" value={x.price ? x.price.toLocaleString('en-IN') : ''} onChange={(e) => set({ price: Number(e.target.value.replace(/\D/g, '').slice(0, 7)) || 0 })} /></div>
+            </Field>
           </div>
           <Field label="What's included" help="Comma separated, e.g. Sound system, Guitarist"><input className="field" value={x.includes.join(', ')} onChange={(e) => set({ includes: e.target.value.split(',').map((y) => y.trimStart()) })} /></Field>
         </div>
       )
     })}
-    {d.packages.length < 4 && <button type="button" onClick={() => up('packages', [...d.packages, { id: uid(), name: d.packages.length ? '' : 'Solo acoustic', durationHrs: 2, price: 0, includes: [] }])} className="btn btn-outline"><Plus size={18} /> Add a package</button>}
-    <p className="text-sm muted">This is the price clients see. Our commission is explained in your artist contract.</p>
+    {d.packages.length < 4 && <button type="button" onClick={() => up('packages', [...d.packages, { id: uid(), name: d.packages.length ? '' : 'One night', durationHrs: 3, price: 0, includes: [] }])} className="btn btn-outline"><Plus size={18} /> Add a package</button>}
+    <p className="rounded-2xl bg-mint/60 px-4 py-3 text-sm font-medium text-green-dark">Clients see each price as “₹… / night”. More than one night? Price on discussion: our team talks to the client.</p>
+    <p className="text-sm muted">Our commission is explained in your artist contract.</p>
   </>
   if (section === 'gallery' || section === 'stories') {
     const key = section === 'gallery' ? 'gallery' : 'stories'
