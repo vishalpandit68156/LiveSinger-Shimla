@@ -16,7 +16,12 @@ BlogPosting JSON-LD, adds it to `/blog` and to `sitemap.xml`. No code changes ar
 1. Pick one main keyword the post targets and 4 to 6 related ones. Do not reuse the main keyword of an existing post (check the `keywords:` line of the files in `src/content/blog/`).
    Keyword ideas: live singer Shimla, singer live show, live show singer, live singer for hotel in Shimla,
    wedding singer Shimla, Sufi singer Shimla, Bollywood singer Shimla, Pahari singer Shimla, band in Shimla,
-   live music Shimla, book singer Shimla, New Year party singer Shimla, corporate event singer Shimla, singer in Kufri / Mashobra / Chail.
+   live music Shimla, book singer Shimla, New Year party singer Shimla, corporate event singer Shimla, singer in Kufri / Mashobra / Chail,
+   book singer for party Shimla, birthday party singer Shimla, ghazal singer Shimla, Punjabi singer Shimla,
+   acoustic singer Shimla, cafe live music Shimla.
+   Goal: the site should rank as the trusted choice for Shimla hotels and for anyone booking a singer for a party.
+   Landing pages to link to: /shimla/party-singers, /shimla/ghazal-singers, /shimla/punjabi-singers,
+   /shimla/cafe-live-music, /shimla/acoustic-singers (plus the others in LANDINGS).
 2. Create `src/content/blog/<short-keyword-slug>.md` with this front matter:
    ```
    ---
