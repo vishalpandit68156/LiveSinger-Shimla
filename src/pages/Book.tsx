@@ -2,8 +2,8 @@ import { CheckCircle2, Lock } from 'lucide-react'
 import { useState } from 'react'
 import { Photo } from '../components/Photo'
 import { AppBar, Field } from '../components/ui'
-import { ADVANCE_PCT, EVENTS, inr, MULTI_NIGHT } from '../data/catalog'
-import type { EventType, Singer } from '../data/types'
+import { ADVANCE_PCT, BOOKER_TYPES, bookerLabel, EVENTS, inr, MULTI_NIGHT } from '../data/catalog'
+import type { BookerType, EventType, Singer } from '../data/types'
 import { repo } from '../lib/repo'
 import { Link, paths } from '../lib/router'
 import { Seo } from '../lib/seo'
@@ -14,7 +14,7 @@ const phoneOk = (p: string) => /^[6-9]\d{9}$/.test(p)
 
 export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
   const [at, setAt] = useState(0)
-  const [f, setF] = useState({ date: '', time: '20:00', eventType: 'Hotel & Resort' as EventType, venue: '', guests: '', pkg: s.packages.find((p) => p.id === pkg)?.id ?? s.packages[0]?.id, name: '', org: '', phone: '', email: '', notes: '' })
+  const [f, setF] = useState({ date: '', time: '20:00', eventType: 'Hotel & Resort' as EventType, venue: '', guests: '', pkg: s.packages.find((p) => p.id === pkg)?.id ?? s.packages[0]?.id, booker: '' as BookerType | '', name: '', org: '', phone: '', email: '', notes: '' })
   const [errs, setErrs] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<string | null>(null)
@@ -22,11 +22,14 @@ export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
   const adv = Math.round((p.price * ADVANCE_PCT) / 100)
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setF({ ...f, [k]: e.target.value }); setErrs({ ...errs, [k]: '' }) }
   const today = new Date().toISOString().slice(0, 10)
+  const bt = BOOKER_TYPES.find((x) => x.id === f.booker)
 
   const validate = () => {
     const e: Record<string, string> = {}
     if (at === 0) { if (!f.date) e.date = 'Choose the event date'; if (!f.venue.trim()) e.venue = 'Where is the event?' }
     if (at === 2) {
+      if (!f.booker) e.booker = 'Tell us who is booking'
+      if (bt?.org && !f.org.trim()) e.org = `Enter the ${bt.org.toLowerCase()}`
       if (!f.name.trim()) e.name = 'Enter your name'
       if (!phoneOk(f.phone)) e.phone = 'Enter a 10 digit mobile number'
       if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) e.email = 'Check the email address'
@@ -38,7 +41,7 @@ export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
     if (at < 3) { setAt(at + 1); window.scrollTo({ top: 0 }); return }
     setBusy(true)
     try {
-      const r = await repo.createBooking({ singerId: s.id, packageId: p.id, eventDate: f.date, startTime: f.time, eventType: f.eventType, venue: f.venue.trim(), guests: Number(f.guests) || 0, notes: f.notes.trim(), contact: { name: f.name.trim(), org: f.org.trim(), phone: f.phone, email: f.email.trim() }, total: p.price, advancePct: ADVANCE_PCT, advanceAmount: adv })
+      const r = await repo.createBooking({ singerId: s.id, packageId: p.id, eventDate: f.date, startTime: f.time, eventType: f.eventType, venue: f.venue.trim(), guests: Number(f.guests) || 0, notes: f.notes.trim(), contact: { name: f.name.trim(), org: bt?.org ? f.org.trim() : '', phone: f.phone, email: f.email.trim(), type: f.booker || undefined }, total: p.price, advancePct: ADVANCE_PCT, advanceAmount: adv })
       setDone(r.code)
     } catch (e) { setErrs({ form: (e as Error).message || 'Something went wrong. Please try again.' }) } finally { setBusy(false) }
   }
@@ -93,8 +96,18 @@ export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
           ))}
           {at === 1 && <p className="rounded-2xl bg-mint/60 px-4 py-3 text-sm font-medium text-green-dark">Prices are for one night. {MULTI_NIGHT} Tell us in the notes and our team will call you.</p>}
           {at === 2 && <>
+            <fieldset className="grid gap-2">
+              <legend className="mb-2 text-[15px] font-semibold">Who is booking?</legend>
+              {BOOKER_TYPES.map((x) => (
+                <label key={x.id} className={`flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 transition ${f.booker === x.id ? 'border-green bg-mint/50' : 'border-line'}`}>
+                  <input type="radio" name="booker" checked={f.booker === x.id} onChange={() => { setF({ ...f, booker: x.id }); setErrs({ ...errs, booker: '', org: '' }) }} className="size-5 accent-[#17a34a]" />
+                  <span><b className="block text-[15px]">{x.label}</b><span className="text-sm muted">{x.hint}</span></span>
+                </label>
+              ))}
+              {errs.booker && <p className="err">{errs.booker}</p>}
+            </fieldset>
+            {bt?.org && <Field label={bt.org} error={errs.org}><input value={f.org} onChange={set('org')} className="field" autoComplete="organization" aria-invalid={!!errs.org} /></Field>}
             <Field label="Your name" error={errs.name}><input value={f.name} onChange={set('name')} className="field" autoComplete="name" aria-invalid={!!errs.name} /></Field>
-            <Field label="Hotel or company" optional><input value={f.org} onChange={set('org')} className="field" autoComplete="organization" /></Field>
             <Field label="Mobile number" error={errs.phone} help="We call or WhatsApp you to confirm">
               <div className="flex"><span className="grid place-items-center rounded-l-[14px] border-[1.5px] border-r-0 border-line bg-soft px-3 text-[15px] font-medium">+91</span>
                 <input value={f.phone} onChange={(e) => set('phone')({ target: { value: e.target.value.replace(/\D/g, '').slice(0, 10) } })} inputMode="numeric" autoComplete="tel-national" className="field !rounded-l-none" aria-invalid={!!errs.phone} /></div>
@@ -104,7 +117,7 @@ export default function Book({ s, pkg }: { s: Singer; pkg?: string }) {
           </>}
           {at === 3 && <>
             <dl className="divide-y divide-line text-[15px]">
-              {[['Singer', s.stageName], ['Package', `${p.name} · ${p.durationHrs} hours`], ['Date', `${new Date(f.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} at ${f.time}`], ['Venue', f.venue], ['Contact', `${f.name}, +91 ${f.phone}`], ['Total (1 night)', inr(p.price)], [`Advance (${ADVANCE_PCT}%)`, inr(adv)], ['After the show', inr(p.price - adv)]].map(([a, b]) => (
+              {[['Singer', s.stageName], ['Package', `${p.name} · ${p.durationHrs} hours`], ['Date', `${new Date(f.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} at ${f.time}`], ['Venue', f.venue], ['Booked by', `${bookerLabel(f.booker || undefined)}${bt?.org && f.org ? ` · ${f.org}` : ''}`], ['Contact', `${f.name}, +91 ${f.phone}`], ['Total (1 night)', inr(p.price)], [`Advance (${ADVANCE_PCT}%)`, inr(adv)], ['After the show', inr(p.price - adv)]].map(([a, b]) => (
                 <div key={a} className="flex justify-between gap-4 py-2.5"><dt className="muted">{a}</dt><dd className={`text-right font-semibold ${a.startsWith('Advance') ? 'text-green-dark' : ''}`}>{b}</dd></div>
               ))}
             </dl>

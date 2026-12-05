@@ -55,6 +55,18 @@ select cron.schedule('send-emails', '*/10 * * * *', $$
     headers := '{"Authorization": "Bearer <service-role-key>"}'::jsonb) $$);
 ```
 
+## WhatsApp booking alerts
+Migration `008_booking_whatsapp_alert.sql` sends the owner a WhatsApp message for every new booking request (singer, who booked and whether hotel, company or individual, phone, date, occasion, venue, package, notes, reference). It runs inside the database (`pg_net`), so nothing extra needs deploying, and a failed alert never blocks a booking.
+
+Save the secrets in Supabase → Project Settings → Vault (or with `select vault.create_secret('<value>', '<name>');`). Use either option:
+
+1. **Simple API link** (CallMeBot, TextMeBot or similar): secret `whatsapp_alert_url` = the full send link without the text, for example `https://api.callmebot.com/whatsapp.php?phone=91XXXXXXXXXX&apikey=XXXXXX`. The message is added as `text`.
+2. **WhatsApp Cloud API (Meta)**: secrets `whatsapp_cloud_token`, `whatsapp_cloud_phone_id`, `whatsapp_alert_to` (owner number, e.g. `919XXXXXXXXX`), and an approved template named `booking_alert` (English, Utility) whose body has 6 variables: singer, booked by, phone, date and occasion, venue, reference.
+
+Test from the SQL editor: `select public.whatsapp_send('Test from LiveSinger Shimla');`. Delivery results show in `net._http_response`.
+
+The singer dashboard now also lists new booking requests with who booked (name, hotel or company, type). The client's phone and email stay admin only.
+
 ## Rules enforced by the database (tested on Postgres 16)
 - Singers cannot approve or verify themselves or change ratings. Editing after "changes requested" re-submits for review.
 - Phone, WhatsApp, email and UPI live in `singer_private`: only the singer and admins can read them.

@@ -1,7 +1,14 @@
-import type { EventType, Genre, PerformerType } from './types'
+import type { BookerType, EventType, Genre, PerformerType } from './types'
 
 export const GENRES: Genre[] = ['Bollywood', 'Sufi', 'Pahari Folk', 'Ghazal', 'Punjabi', 'Acoustic', 'Retro', 'English Pop', 'Devotional', 'Classical']
 export const EVENTS: EventType[] = ['Hotel & Resort', 'Wedding', 'Corporate Event', 'Cafe & Restaurant', 'Private Party', 'Festival']
+/** Booking form choice. `org` is the label for the hotel/company name field. */
+export const BOOKER_TYPES: { id: BookerType; label: string; hint: string; org?: string }[] = [
+  { id: 'hotel', label: 'Hotel / resort / cafe', hint: 'For your guests or venue', org: 'Hotel or venue name' },
+  { id: 'company', label: 'Company / organiser', hint: 'Corporate event or event planner', org: 'Company name' },
+  { id: 'individual', label: 'Individual', hint: 'Wedding, party or family function' },
+]
+export const bookerLabel = (t?: BookerType) => BOOKER_TYPES.find((x) => x.id === t)?.label.split(' /')[0] ?? 'Client'
 export const PERFORMER_TYPES: PerformerType[] = ['Solo singer', 'Duo', 'Band']
 export const ADVANCE_PCT = 30
 /** Prices are for one night. Longer bookings are priced by talking to the team. */

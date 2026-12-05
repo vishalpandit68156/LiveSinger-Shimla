@@ -7,7 +7,7 @@ import { Photo } from '../../components/Photo'
 import { SetPasswordModal } from '../../components/Password'
 import { useAuth } from '../../lib/auth'
 import { Progress, StatusBadge, Verified } from '../../components/ui'
-import { inr, minPrice } from '../../data/catalog'
+import { bookerLabel, inr, minPrice } from '../../data/catalog'
 import type { Singer, SingerBooking, SingerPrivate } from '../../data/types'
 import { completion } from '../../lib/completion'
 import { repo } from '../../lib/repo'
@@ -42,7 +42,7 @@ export default function Dashboard({ tab }: { tab: string }) {
   const nav: NavItem[] = [
     { to: paths.dashboard, label: 'Home', icon: Home, exact: true },
     { to: '/dashboard/profile', label: 'Profile', icon: UserRound },
-    { to: '/dashboard/bookings', label: 'Gigs', icon: CalendarDays, badge: upcoming.length || undefined },
+    { to: '/dashboard/bookings', label: 'Gigs', icon: CalendarDays, badge: (upcoming.length + (gigs ?? []).filter((g) => g.status === 'requested' && g.eventDate >= today()).length) || undefined },
     { to: '/dashboard/share', label: 'Share', icon: Share2 },
     { to: '/dashboard/help', label: 'Help', icon: LifeBuoy },
   ]
@@ -125,8 +125,15 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
   const next = sections.find((x) => !x.done)
   const done = (gigs ?? []).filter((g) => g.status === 'completed')
   const earned = done.reduce((a, g) => a + g.payout, 0)
+  const requests = (gigs ?? []).filter((g) => g.status === 'requested' && g.eventDate >= today()).sort((a, b) => a.eventDate.localeCompare(b.eventDate))
   return (
     <div className="grid gap-4">
+      {requests.length > 0 && (
+        <Panel title={`New booking request${requests.length > 1 ? 's' : ''} (${requests.length})`} action={<Link to="/dashboard/bookings" className="text-sm font-semibold text-green-dark">See all</Link>}>
+          <div className="divide-y divide-line">{requests.slice(0, 3).map((g) => <GigRow key={g.id} g={g} />)}</div>
+          <p className="border-t border-line px-4 py-3 text-sm muted">Our team is confirming with the client. Keep the date free.</p>
+        </Panel>
+      )}
       {welcome && <div className="card flex gap-3 border-green/30 bg-mint p-4"><PartyPopper className="shrink-0 text-green-dark" /><div><b>Welcome to LiveSinger Shimla!</b><p className="text-sm text-ink/75">Your profile is created. Complete the steps below while our team reviews it.</p></div></div>}
       <StatusCard s={s} />
 
@@ -178,7 +185,7 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
 /* ───────── Gigs ───────── */
 function GigRow({ g }: { g: SingerBooking }) {
   const d = fmtDay(g.eventDate)
-  const badge = { confirmed: ['badge-green', 'Confirmed'], completed: ['badge-gray', 'Done'], cancelled: ['badge-red', 'Cancelled'], requested: ['badge-amber', 'Pending'] }[g.status]
+  const badge = { confirmed: ['badge-green', 'Confirmed'], completed: ['badge-gray', 'Done'], cancelled: ['badge-red', 'Cancelled'], requested: ['badge-amber', 'New request'] }[g.status]
   return (
     <div className="flex items-center gap-3 px-4 py-3.5">
       <div className="grid w-14 shrink-0 place-items-center rounded-xl border border-line bg-white py-1.5 text-center leading-tight">
@@ -188,6 +195,7 @@ function GigRow({ g }: { g: SingerBooking }) {
       <div className="min-w-0 flex-1">
         <b className="block truncate text-[15px]">{g.eventType} · {g.packageName}</b>
         <span className="flex items-center gap-1 text-sm muted"><MapPin size={13} className="shrink-0" /><span className="truncate">{g.venue} · {g.startTime.slice(0, 5)}</span></span>
+        {g.bookerName && <span className="mt-0.5 flex items-start gap-1 text-sm muted"><UserRound size={13} className="mt-[3px] shrink-0" /><span>Booked by <b className="font-semibold text-ink">{g.bookerOrg || g.bookerName}</b>{g.bookerOrg ? ` (${g.bookerName})` : ''} · {bookerLabel(g.bookerType)}</span></span>}
       </div>
       <div className="text-right"><b className="block text-[15px]">{inr(g.payout)}</b><span className={`badge ${badge[0]}`}>{badge[1]}</span></div>
     </div>
@@ -195,8 +203,10 @@ function GigRow({ g }: { g: SingerBooking }) {
 }
 
 function GigsTab({ gigs }: { gigs: SingerBooking[] | null }) {
-  const [view, setView] = useState<'upcoming' | 'past'>('upcoming')
-  const list = useMemo(() => (gigs ?? []).filter((g) => (view === 'upcoming' ? g.eventDate >= today() && g.status === 'confirmed' : g.eventDate < today() || g.status !== 'confirmed')).sort((a, b) => (view === 'upcoming' ? a.eventDate.localeCompare(b.eventDate) : b.eventDate.localeCompare(a.eventDate))), [gigs, view])
+  const requests = (gigs ?? []).filter((g) => g.status === 'requested' && g.eventDate >= today())
+  const [pick, setView] = useState<'requests' | 'upcoming' | 'past' | null>(null)
+  const view = pick ?? (requests.length ? 'requests' : 'upcoming')
+  const list = useMemo(() => (gigs ?? []).filter((g) => (view === 'requests' ? g.status === 'requested' && g.eventDate >= today() : view === 'upcoming' ? g.eventDate >= today() && g.status === 'confirmed' : g.eventDate < today() ? g.status !== 'requested' : g.status === 'completed' || g.status === 'cancelled')).sort((a, b) => (view === 'past' ? b.eventDate.localeCompare(a.eventDate) : a.eventDate.localeCompare(b.eventDate))), [gigs, view])
   const earned = (gigs ?? []).filter((g) => g.status === 'completed').reduce((a, g) => a + g.payout, 0)
   return (
     <div className="grid gap-4">
@@ -205,10 +215,11 @@ function GigsTab({ gigs }: { gigs: SingerBooking[] | null }) {
         <Stat label="Completed" value={(gigs ?? []).filter((g) => g.status === 'completed').length} />
         <div className="col-span-2 sm:col-span-1"><Stat label="Total earned" value={inr(earned)} sub="Paid to your UPI after each show" /></div>
       </div>
-      <div className="flex gap-2">{(['upcoming', 'past'] as const).map((v) => <button key={v} className="chip" aria-pressed={view === v} onClick={() => setView(v)}>{v === 'upcoming' ? 'Upcoming' : 'Past'}</button>)}</div>
+      <div className="flex gap-2">{(['requests', 'upcoming', 'past'] as const).map((v) => <button key={v} className="chip" aria-pressed={view === v} onClick={() => setView(v)}>{v === 'requests' ? `New requests (${requests.length})` : v === 'upcoming' ? 'Upcoming' : 'Past'}</button>)}</div>
+      {view === 'requests' && requests.length > 0 && <p className="rounded-2xl bg-mint/60 px-4 py-3 text-sm font-medium text-green-dark">Someone wants to book you. Our team is calling the client to confirm. Keep these dates free; the booking moves to Upcoming once the advance is paid.</p>}
       <Panel>
         {gigs === null ? <p className="p-5 muted">Loading…</p> : list.length ? <div className="divide-y divide-line">{list.map((g) => <GigRow key={g.id} g={g} />)}</div>
-          : <Empty icon={CalendarDays} title={view === 'upcoming' ? 'No upcoming gigs' : 'No past gigs yet'} text="Confirmed bookings appear here with date, venue and your payout." />}
+          : <Empty icon={CalendarDays} title={view === 'requests' ? 'No new requests' : view === 'upcoming' ? 'No upcoming gigs' : 'No past gigs yet'} text={view === 'requests' ? 'When a hotel or client sends a booking request for you, it shows up here.' : 'Confirmed bookings appear here with date, venue and your payout.'} />}
       </Panel>
       <p className="flex gap-2 text-sm muted"><AlertCircle size={16} className="mt-0.5 shrink-0" />Our team shares client details and timings with you before each event. Amounts shown are your payout after the platform commission.</p>
     </div>
