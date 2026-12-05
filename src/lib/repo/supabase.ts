@@ -110,7 +110,7 @@ export const supabaseRepo: Repo = {
     must(await sb!.from('feedback').insert({ singer_id: m?.singer.id ?? null, from_name: m?.singer.stageName ?? 'Guest', rating: f.rating, message: f.message }))
   },
   async myBookings() {
-    return (must(await sb!.rpc('my_bookings')) as Row[]).map((r): SingerBooking => ({ id: r.id, code: r.code, eventDate: r.event_date, startTime: r.start_time, eventType: r.event_type, venue: r.venue, guests: r.guests ?? 0, packageName: r.package_name ?? 'Package', status: r.status, payout: r.payout, paid: r.status === 'completed' }))
+    return (must(await sb!.rpc('my_bookings')) as Row[]).map((r): SingerBooking => ({ id: r.id, code: r.code, eventDate: r.event_date, startTime: r.start_time, eventType: r.event_type, venue: r.venue, guests: r.guests ?? 0, packageName: r.package_name ?? 'Package', status: r.status, payout: r.payout, paid: r.status === 'completed', bookerName: r.booker_name ?? '', bookerOrg: r.booker_org ?? '', bookerType: r.booker_type ?? undefined, notes: r.notes ?? undefined, createdAt: r.created_at }))
   },
   async updateBooking(id, patch) {
     const row: Row = {}

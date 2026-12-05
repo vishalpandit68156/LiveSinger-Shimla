@@ -61,7 +61,7 @@ const reviewText = [
 export const demoReviews: Review[] = seeds.flatMap((s, i) => reviewText.map(([author, org, text], j) => ({ id: `${s.id}r${j}`, singerId: s.id, author, org, text, rating: (i + j) % 4 === 3 ? 4 : 5, date: `2026-1${j % 2}-0${j + 2}` })))
 
 const bk = (id: string, singerId: string, packageId: string, eventDate: string, startTime: string, eventType: Booking['eventType'], venue: string, guests: number, name: string, org: string, total: number, paymentStatus: Booking['paymentStatus'], status: Booking['status'], createdAt: string): Booking =>
-  ({ id, code: 'LS' + createdAt.slice(2, 4) + createdAt.slice(5, 7) + '-' + (4000 + id.length * 137 + total % 997), singerId, packageId, eventDate, startTime, eventType, venue, guests, contact: { name, org, phone: '98160' + String(10000 + total % 89999).slice(0, 5), email: 'client@example.com' }, total, advancePct: 30, advanceAmount: Math.round(total * 0.3), paymentStatus, status, createdAt })
+  ({ id, code: 'LS' + createdAt.slice(2, 4) + createdAt.slice(5, 7) + '-' + (4000 + id.length * 137 + total % 997), singerId, packageId, eventDate, startTime, eventType, venue, guests, contact: { name, org, phone: '98160' + String(10000 + total % 89999).slice(0, 5), email: 'client@example.com', type: !org ? 'individual' : eventType === 'Corporate Event' ? 'company' : 'hotel' }, total, advancePct: 30, advanceAmount: Math.round(total * 0.3), paymentStatus, status, createdAt })
 
 export const demoBookings: Booking[] = [
   bk('b1', 'd1', 'p2', '2026-12-24', '20:00', 'Hotel & Resort', 'Hotel on Mall Road', 80, 'Rakesh', 'Hill-view hotel', 19800, 'paid', 'confirmed', '2026-11-20T11:00:00Z'),

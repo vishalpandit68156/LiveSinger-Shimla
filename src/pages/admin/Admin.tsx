@@ -3,7 +3,7 @@ import { DashShell, Empty, Panel, Stat } from '../../components/DashShell'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Photo } from '../../components/Photo'
 import { Progress, Stars, StatusBadge } from '../../components/ui'
-import { inr } from '../../data/catalog'
+import { bookerLabel, inr } from '../../data/catalog'
 import type { Activity, Booking, Feedback, Singer, SingerPrivate, SingerStatus } from '../../data/types'
 import { useAuth } from '../../lib/auth'
 import { completion } from '../../lib/completion'
@@ -138,7 +138,7 @@ export function AdminOverview() {
             <ul className="mt-4 grid grid-cols-2 gap-3">{pipe.map(([l, n, c]) => <li key={l} className="flex items-center gap-2 text-sm"><span className={`size-2.5 rounded-full ${c}`} /><span className="flex-1 muted">{l}</span><b>{n}</b></li>)}</ul>
           </div>
           {requests.length > 0 && <div className="divide-y divide-line border-t border-line">{requests.slice(0, 3).map((b) => (
-            <Link key={b.id} to="/admin/bookings" className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-soft"><span className="flex-1"><b className="block">{name(b.singerId)} · {new Date(b.eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</b><span className="muted">{b.contact.org || b.contact.name} · {ago(b.createdAt)}</span></span><b>{inr(b.total)}</b></Link>
+            <Link key={b.id} to="/admin/bookings" className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-soft"><span className="flex-1"><b className="block">{name(b.singerId)} · {new Date(b.eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</b><span className="muted">{b.contact.org || b.contact.name} ({bookerLabel(b.contact.type)}) · {ago(b.createdAt)}</span></span><b>{inr(b.total)}</b></Link>
           ))}</div>}
         </Panel>
       </div>
@@ -295,9 +295,10 @@ export function AdminBookings() {
                 <div className="min-w-0 flex-1"><div className="flex flex-wrap items-baseline justify-between gap-x-3"><b>{name(b.singerId)}</b><b>{inr(b.total)}</b></div><span className="text-sm muted">{pkg(b)} · {b.eventType} · {b.startTime.slice(0, 5)}</span><span className="block text-sm muted">{b.venue}{b.guests ? ` · ${b.guests} guests` : ''}</span><span className="mt-1.5 inline-flex"><span className={`badge ${b.paymentStatus === 'paid' ? 'badge-green' : b.paymentStatus === 'refunded' ? 'badge-gray' : 'badge-amber'}`}>{b.paymentStatus === 'paid' ? 'Advance paid' : b.paymentStatus === 'refunded' ? 'Refunded' : `Advance ${inr(b.advanceAmount)} due`}</span></span></div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-soft px-3 py-2 text-sm">
-                <span><b>{b.contact.name}</b>{b.contact.org ? `, ${b.contact.org}` : ''}</span>
+                <span><b>{b.contact.name}</b>{b.contact.org ? `, ${b.contact.org}` : ''} <span className={`badge ${b.contact.type === 'hotel' ? 'badge-green' : b.contact.type === 'company' ? 'badge-amber' : 'badge-gray'}`}>{bookerLabel(b.contact.type)}</span></span>
                 <a href={`tel:+91${b.contact.phone}`} className="inline-flex items-center gap-1 font-semibold text-green-dark"><Phone size={14} />+91 {b.contact.phone}</a>
                 <a href={`https://wa.me/91${b.contact.phone}`} target="_blank" rel="noopener" className="font-semibold text-green-dark">WhatsApp</a>
+                {b.contact.email && <a href={`mailto:${b.contact.email}`} className="font-semibold text-green-dark">{b.contact.email}</a>}
                 <span className="muted">{b.code} · {ago(b.createdAt)}</span>
               </div>
               {b.notes && <p className="mt-2 text-sm"><span className="muted">Note: </span>{b.notes}</p>}

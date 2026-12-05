@@ -93,9 +93,10 @@ export const demoRepo: Repo = {
   async myBookings() {
     const m = await this.mine(); if (!m) return []
     const pct = m.priv.commissionPct ?? 20
-    return load().bookings.filter((b) => b.singerId === m.singer.id && b.status !== 'requested').map((b) => ({
+    return load().bookings.filter((b) => b.singerId === m.singer.id).map((b) => ({
       id: b.id, code: b.code, eventDate: b.eventDate, startTime: b.startTime, eventType: b.eventType, venue: b.venue, guests: b.guests,
       packageName: m.singer.packages.find((p) => p.id === b.packageId)?.name ?? 'Package', status: b.status, payout: Math.round(b.total * (1 - pct / 100)), paid: b.status === 'completed',
+      bookerName: b.contact.name, bookerOrg: b.contact.org, bookerType: b.contact.type, notes: b.notes, createdAt: b.createdAt,
     }))
   },
   async updateBooking(id, patch) { await wait(150); const db = load(); const b = db.bookings.find((x) => x.id === id); if (b) Object.assign(b, patch); save(db) },
