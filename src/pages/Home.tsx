@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <>
       <Seo title="Live Singer in Shimla | Book Top Singers & Bands Online – LiveSinger Shimla" description="Book the best live singers in Shimla for hotels, weddings, parties and live shows. Verified Bollywood, Sufi and Pahari singers with fixed prices. Pay a 30% advance and we handle the rest." path="/"
-        jsonLd={[orgLd(), faqLd(FAQ), { '@context': 'https://schema.org', '@type': 'WebSite', name: 'LiveSinger Shimla', url: SITE_URL, potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/singers?q={query}`, 'query-input': 'required name=query' } }]} />
+        jsonLd={[orgLd(), faqLd(FAQ), { '@context': 'https://schema.org', '@type': 'WebSite', name: 'LiveSinger Shimla', url: SITE_URL, publisher: { '@id': `${SITE_URL}/#org` }, potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/singers?q={query}`, 'query-input': 'required name=query' } }]} />
 
       <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-mint/70 via-white to-white">
         <div className="wrap relative flex min-h-[460px] flex-col items-center justify-center py-12 text-center sm:h-[500px] sm:min-h-0">

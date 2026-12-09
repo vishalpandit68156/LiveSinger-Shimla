@@ -51,7 +51,7 @@ export function BlogPost({ slug }: { slug: string }) {
   const ld = {
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.date,
     mainEntityOfPage: url, url, keywords: p.keywords.join(', '), inLanguage: 'en-IN',
-    author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL }, publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+    author: { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL }, publisher: { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL },
   }
   const more = POSTS.filter((x) => x.slug !== p.slug).slice(0, 3)
   return (
