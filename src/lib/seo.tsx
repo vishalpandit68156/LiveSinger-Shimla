@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect } from 'react'
+import { EVENTS, GENRES, LANDINGS } from '../data/catalog'
+import { AREAS, SUMMARY } from '../data/facts'
 import { KEYWORDS, SITE_EMAIL, SITE_NAME, SITE_URL } from './site'
 
 export type SeoData = { title: string; description: string; path: string; image?: string; jsonLd?: object[]; noindex?: boolean; type?: 'website' | 'article'; keywords?: string[] }
@@ -43,12 +45,24 @@ export function headHtml(d: SeoData) {
   ].join('\n    ')
 }
 
+export const ORG_ID = `${SITE_URL}/#org`
+// One business entity, referenced by @id from every other schema block, so search engines and AI assistants
+// connect all pages to the same "LiveSinger Shimla".
 export const orgLd = () => ({
-  '@context': 'https://schema.org', '@type': 'EntertainmentBusiness', name: SITE_NAME, url: SITE_URL, email: SITE_EMAIL,
-  logo: `${SITE_URL}/favicon.svg`, image: `${SITE_URL}/og-image.png`, priceRange: '₹₹',
-  description: 'Book verified live singers and bands in Shimla for hotels, weddings and events.',
-  areaServed: ['Shimla', 'Kufri', 'Mashobra', 'Chail', 'Naldehra', 'Narkanda'],
+  '@context': 'https://schema.org', '@type': ['EntertainmentBusiness', 'Organization'], '@id': ORG_ID, name: SITE_NAME, alternateName: ['Live Singer Shimla', 'livesingershimla.com'],
+  url: SITE_URL, email: SITE_EMAIL, logo: `${SITE_URL}/favicon.svg`, image: `${SITE_URL}/og-image.png`, priceRange: '₹₹',
+  description: SUMMARY, slogan: 'Book verified live singers in Shimla',
+  areaServed: AREAS.map((name) => ({ '@type': 'Place', name: `${name}, Himachal Pradesh` })),
   address: { '@type': 'PostalAddress', addressLocality: 'Shimla', addressRegion: 'Himachal Pradesh', addressCountry: 'IN' },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SITE_EMAIL, areaServed: 'IN', availableLanguage: ['English', 'Hindi'] },
+  knowsAbout: ['Live music in Shimla', 'Wedding singers', 'Hotel live music', ...GENRES.map((g) => `${g} music`)],
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Live singer booking in Shimla', itemListElement: LANDINGS.map((l) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: l.h1, url: `${SITE_URL}/shimla/${l.slug}` } })) },
+})
+/** A bookable service (e.g. "Wedding Singers in Shimla") offered by the business above. */
+export const serviceLd = (name: string, description: string, path: string) => ({
+  '@context': 'https://schema.org', '@type': 'Service', name, description, url: SITE_URL + path, serviceType: 'Live singer booking',
+  provider: { '@id': ORG_ID, '@type': 'EntertainmentBusiness', name: SITE_NAME, url: SITE_URL },
+  areaServed: AREAS.map((n) => ({ '@type': 'Place', name: `${n}, Himachal Pradesh` })), audience: { '@type': 'Audience', audienceType: EVENTS.join(', ') },
 })
 export const faqLd = (faq: { q: string; a: string }[]) => ({
   '@context': 'https://schema.org', '@type': 'FAQPage',

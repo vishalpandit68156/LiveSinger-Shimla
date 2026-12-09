@@ -15,7 +15,7 @@ Deploy `dist/` to Vercel (vercel.json included) or any static host. Set env vars
 **Hostinger (shared hosting):** env vars are baked in at build time, so build with a filled `.env`, then upload the *contents* of `dist/` (including the hidden `.htaccess`) into `public_html/`. The `.htaccess` serves the pre-rendered pages and sends app routes (`/dashboard`, `/admin`, ...) to `200.html`.
 
 ## Pages
-Public (pre-rendered, indexable): `/`, `/blog`, `/blog/<slug>`, `/singers`, `/singer/<slug>`, `/shimla/<keyword-page>`, `/how-it-works`, `/join`
+Public (pre-rendered, indexable): `/`, `/blog`, `/blog/<slug>`, `/singers`, `/singer/<slug>`, `/shimla/<keyword-page>`, `/how-it-works`, `/about`, `/join`
 App (no-index): `/book/<slug>`, `/login`, `/dashboard`, `/dashboard/edit/<section>`, `/admin`, `/admin/singers`, `/admin/singer/<id>`, `/admin/bookings`, `/admin/feedback`
 
 ## SEO
@@ -24,6 +24,14 @@ App (no-index): `/book/<slug>`, `/login`, `/dashboard`, `/dashboard/edit/<sectio
 - Keyword landing pages in `src/data/catalog.ts` (`LANDINGS`): live singers, wedding singers, hotel live music, Sufi, Bollywood, Pahari, corporate.
 - `sitemap.xml` and `robots.txt` are generated on build. Submit the sitemap in Google Search Console.
 - Set `VITE_SITE_URL` to the real domain before building.
+
+## AI search (ChatGPT, Perplexity, Claude, Gemini, Copilot)
+- `robots.txt` names the AI crawlers (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, Bingbot...) and allows all public pages.
+- `llms.txt` (site map for AI assistants) and `llms-full.txt` (facts, FAQ, every singer with prices, every guide) are generated on build.
+- `/about` holds plain, quotable facts from `src/data/facts.ts`. Keep them true: assistants repeat them word for word.
+- One business entity (`@id` `<site>/#org`) is linked from every page; landing pages add a `Service` block.
+- ChatGPT search leans on Bing. After a deploy, run `npm run indexnow` (all sitemap URLs) or `npm run indexnow -- /blog/<slug>`
+  to tell Bing straight away. The key file `public/7e36066f093e06a42d250ea58ed533b9.txt` must stay in place.
 
 ## Blog
 Posts are Markdown files in `src/content/blog/<slug>.md` with a front-matter block (title, description, date, keywords).

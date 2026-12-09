@@ -108,6 +108,7 @@ export function Footer() {
         <div>
           <h3 className="text-sm font-bold">Company</h3>
           <ul className="mt-3 space-y-2 text-sm muted">
+            <li><Link to={paths.about} className="hover:text-ink">About us</Link></li>
             <li><Link to={paths.how} className="hover:text-ink">How booking works</Link></li>
             <li><Link to={paths.blog} className="hover:text-ink">Blog</Link></li>
             <li><Link to={paths.join} className="hover:text-ink">Join as a singer</Link></li>

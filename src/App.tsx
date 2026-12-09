@@ -4,6 +4,7 @@ import { usePublic } from './lib/data'
 import { match, usePath } from './lib/router'
 import { AdminBookings, AdminFeedback, AdminGate, AdminOverview, AdminSingerDetail, AdminSingers } from './pages/admin/Admin'
 import { BlogIndex, BlogPost } from './pages/Blog'
+import About from './pages/About'
 import Book from './pages/Book'
 import Dashboard from './pages/dashboard/Dashboard'
 import EditSection from './pages/dashboard/EditSection'
@@ -31,6 +32,7 @@ function Page() {
     case 'home': return <PublicShell><Home /></PublicShell>
     case 'singers': return <PublicShell><Singers /></PublicShell>
     case 'how': return <PublicShell><HowItWorks /></PublicShell>
+    case 'about': return <PublicShell><About /></PublicShell>
     case 'blog': return <PublicShell><BlogIndex /></PublicShell>
     case 'post': return <PublicShell><BlogPost slug={r.slug} /></PublicShell>
     case 'landing': { const l = LANDINGS.find((x) => x.slug === r.slug); return <PublicShell>{l ? <LandingPage l={l} /> : <NotFound />}</PublicShell> }

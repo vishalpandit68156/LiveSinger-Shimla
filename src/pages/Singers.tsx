@@ -6,7 +6,7 @@ import { EVENTS, FAQ, GENRES, LANDINGS, PERFORMER_TYPES, minPrice, type Landing 
 import type { EventType, Genre, PerformerType, Singer } from '../data/types'
 import { usePublic } from '../lib/data'
 import { Link, paths } from '../lib/router'
-import { crumbsLd, faqLd, Seo } from '../lib/seo'
+import { crumbsLd, faqLd, Seo, serviceLd } from '../lib/seo'
 import { SITE_URL } from '../lib/site'
 
 function SingerList({ initial }: { initial?: Landing['filter'] }) {
@@ -82,7 +82,7 @@ export function LandingPage({ l }: { l: Landing }) {
   const match = singers.filter((s) => (!l.filter.genre || s.genres.includes(l.filter.genre)) && (!l.filter.event || s.eventTypes.includes(l.filter.event)))
   return (
     <div className="wrap py-6 sm:py-10">
-      <Seo title={`${l.title} – LiveSinger Shimla`} description={l.description} path={paths.landing(l.slug)} jsonLd={[itemList(match), faqLd(FAQ.slice(0, 3)), crumbsLd([['Home', '/'], ['Singers', paths.singers], [l.h1, paths.landing(l.slug)]])]} />
+      <Seo title={`${l.title} – LiveSinger Shimla`} description={l.description} path={paths.landing(l.slug)} jsonLd={[serviceLd(l.h1, l.description, paths.landing(l.slug)), itemList(match), faqLd(FAQ.slice(0, 3)), crumbsLd([['Home', '/'], ['Singers', paths.singers], [l.h1, paths.landing(l.slug)]])]} />
       <nav className="text-sm muted" aria-label="Breadcrumb"><Link to="/" className="hover:text-ink">Home</Link> / <Link to={paths.singers} className="hover:text-ink">Singers</Link> / <span className="text-ink">{l.h1}</span></nav>
       <h1 className="mt-3 text-[clamp(26px,4vw,40px)] font-extrabold">{l.h1}</h1>
       <p className="mt-2 max-w-3xl text-[16px] muted">{l.intro}</p>
