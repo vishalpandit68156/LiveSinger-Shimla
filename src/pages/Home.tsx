@@ -6,7 +6,8 @@ import { FAQ, LANDINGS } from '../data/catalog'
 import { usePublic } from '../lib/data'
 import { Link, navigate, paths } from '../lib/router'
 import { faqLd, orgLd, Seo } from '../lib/seo'
-import { SITE_URL } from '../lib/site'
+import { SITE_URL, SITE_WHATSAPP, whatsappLink } from '../lib/site'
+import { WhatsAppIcon } from '../components/WhatsAppIcon'
 
 export default function Home() {
   const { singers, reviews } = usePublic()
@@ -20,7 +21,7 @@ export default function Home() {
         jsonLd={[orgLd(), faqLd(FAQ), { '@context': 'https://schema.org', '@type': 'WebSite', name: 'LiveSinger Shimla', url: SITE_URL, potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/singers?q={query}`, 'query-input': 'required name=query' } }]} />
 
       <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-mint/70 via-white to-white">
-        <div className="wrap relative flex min-h-[460px] flex-col items-center justify-center py-12 text-center sm:h-[500px] sm:min-h-0">
+        <div className="wrap relative flex min-h-[460px] flex-col items-center justify-center py-12 text-center sm:min-h-[500px]">
           <h1 className="fade-up max-w-3xl text-[clamp(32px,5.6vw,56px)] font-extrabold leading-[1.08]">Book live singers in Shimla</h1>
           <p className="fade-up mt-3 max-w-xl text-[17px] muted">Verified singers and bands for hotels, weddings and parties. Real prices, real reviews.</p>
           <form className="fade-up mt-7 flex w-full max-w-2xl items-center gap-2 rounded-full border border-line bg-white p-1.5 pl-1.5 shadow-[0_10px_30px_-12px_rgba(22,163,74,.35)] focus-within:border-green/60" onSubmit={(e) => { e.preventDefault(); try { sessionStorage.setItem('lss_q', q) } catch { /* ignore */ } navigate(paths.singers) }} role="search">
@@ -40,6 +41,11 @@ export default function Home() {
               <li key={t as string} className="flex items-center gap-1.5"><I size={16} className="text-green" />{t as string}</li>
             ))}
           </ul>
+          {SITE_WHATSAPP && (
+            <a href={whatsappLink()} target="_blank" rel="noopener" className="fade-up mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#25D366] px-6 py-2.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(37,211,102,.8)] transition hover:bg-[#1ebe5a]">
+              <WhatsAppIcon size={20} />Contact
+            </a>
+          )}
         </div>
       </section>
 
