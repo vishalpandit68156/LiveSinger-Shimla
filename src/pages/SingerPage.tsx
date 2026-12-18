@@ -1,15 +1,16 @@
-import { AtSign, Check, Mail, Clock, Languages, Lock, MapPin, Share2, X } from 'lucide-react'
+import { AtSign, Check, Clock, Languages, MapPin, MessageCircle, Share2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Photo } from '../components/Photo'
 import { StoryViewer } from '../components/StoryViewer'
 import { Stars, Verified } from '../components/ui'
-import { ADVANCE_PCT, inr, minPrice, MULTI_NIGHT } from '../data/catalog'
+import { inr, minPrice, MULTI_NIGHT } from '../data/catalog'
 import type { Singer } from '../data/types'
 import { usePublic } from '../lib/data'
 import { repo } from '../lib/repo'
-import { Link, paths } from '../lib/router'
+import { paths } from '../lib/router'
 import { crumbsLd, Seo } from '../lib/seo'
-import { SITE_EMAIL, SITE_URL } from '../lib/site'
+import { SITE_URL } from '../lib/site'
+import { bookingWhatsApp } from '../lib/whatsapp'
 
 const personLd = (s: Singer, rv: { author: string; rating: number; text: string; date: string }[]) => ({
   '@context': 'https://schema.org', '@type': s.performerType === 'Solo singer' ? 'Person' : 'MusicGroup', name: s.stageName,
@@ -30,7 +31,8 @@ export default function SingerPage({ s }: { s: Singer }) {
   useEffect(() => repo.trackView(s.id), [s.id])
   const from = minPrice(s.packages)
   const priced = s.packages.length > 0
-  const ask = `mailto:${SITE_EMAIL}?subject=${encodeURIComponent(`Price for ${s.stageName}`)}&body=${encodeURIComponent(`Hi, I would like to know the price and availability of ${s.stageName} (${SITE_URL}${paths.singer(s.slug)}).\n\nEvent date:\nVenue:\n`)}`
+  const wa = bookingWhatsApp(s)
+  const waProps = { href: wa, target: '_blank', rel: 'noopener' }
   const share = async () => {
     const url = `${SITE_URL}${paths.singer(s.slug)}`
     try { if (navigator.share) await navigator.share({ title: `${s.stageName} – live singer in Shimla`, url }); else { await navigator.clipboard.writeText(url); setShared(true); setTimeout(() => setShared(false), 2000) } } catch { /* cancelled */ }
@@ -88,7 +90,7 @@ export default function SingerPage({ s }: { s: Singer }) {
           </section>
 
           <section className="mt-10" id="packages"><h2 className="text-xl font-bold">Packages and prices</h2>
-            {!priced && <p className="card mt-4 p-5 text-[15px] muted">Prices for {s.stageName} are on request. Email us and our team will share the price and availability.</p>}
+            {!priced && <p className="card mt-4 p-5 text-[15px] muted">Prices for {s.stageName} are on request. Message us on WhatsApp and our team will share the price and availability.</p>}
             <div className="mt-4 grid gap-3">
               {s.packages.map((p) => (
                 <div key={p.id} className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
@@ -98,7 +100,7 @@ export default function SingerPage({ s }: { s: Singer }) {
                   </div>
                   <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
                     <b className="text-[22px]">{inr(p.price)}<span className="text-sm font-medium muted"> / night</span></b>
-                    <Link to={paths.book(s.slug, p.id)} className="btn btn-primary btn-sm">Select</Link>
+                    <a href={bookingWhatsApp(s, p)} target="_blank" rel="noopener" className="btn btn-primary btn-sm"><MessageCircle size={16} /> Book now</a>
                   </div>
                 </div>
               ))}
@@ -128,11 +130,11 @@ export default function SingerPage({ s }: { s: Singer }) {
             <p className="text-sm muted">Price</p>
             <p className="text-[28px] font-extrabold">{priced ? <>{inr(from)}<span className="text-base font-medium muted"> / night</span></> : 'On request'}</p>
             {priced && <p className="mt-1 text-sm font-medium text-green-dark">{MULTI_NIGHT}</p>}
-            {priced ? <Link to={paths.book(s.slug)} className="btn btn-primary mt-4 w-full">Check availability</Link> : <a href={ask} className="btn btn-primary mt-4 w-full"><Mail size={18} /> Ask for price</a>}
+            <a {...waProps} className="btn btn-primary mt-4 w-full"><MessageCircle size={18} /> {priced ? 'Book now on WhatsApp' : 'Ask price on WhatsApp'}</a>
             <ul className="mt-4 space-y-2 text-sm muted">
-              <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green" /> Pay only {ADVANCE_PCT}% to confirm</li>
-              <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green" /> No login needed</li>
-              <li className="flex gap-2"><Lock size={16} className="mt-0.5 shrink-0 text-green" /> Booking and payment handled by LiveSinger Shimla</li>
+              <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green" /> Opens WhatsApp with {s.stageName}'s details filled in</li>
+              <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green" /> No form, no login</li>
+              <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-green" /> Our team confirms date and price on chat</li>
             </ul>
           </div>
         </aside>
@@ -141,7 +143,7 @@ export default function SingerPage({ s }: { s: Singer }) {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 py-3 lg:hidden" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
         <div className="flex items-center gap-3">
           <div className="flex-1"><p className="text-xs muted">Price</p><p className="text-lg font-extrabold leading-tight">{priced ? <>{inr(from)}<span className="text-sm font-medium muted"> / night</span></> : 'On request'}</p></div>
-          {priced ? <Link to={paths.book(s.slug)} className="btn btn-primary flex-1">Check availability</Link> : <a href={ask} className="btn btn-primary flex-1"><Mail size={18} /> Ask for price</a>}
+          <a {...waProps} className="btn btn-primary flex-1"><MessageCircle size={18} /> {priced ? 'Book now' : 'Ask price'}</a>
         </div>
       </div>
 
