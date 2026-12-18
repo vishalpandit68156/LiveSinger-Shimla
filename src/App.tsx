@@ -4,7 +4,6 @@ import { usePublic } from './lib/data'
 import { match, usePath } from './lib/router'
 import { AdminBookings, AdminFeedback, AdminGate, AdminOverview, AdminSingerDetail, AdminSingers } from './pages/admin/Admin'
 import { BlogIndex, BlogPost } from './pages/Blog'
-import Book from './pages/Book'
 import Dashboard from './pages/dashboard/Dashboard'
 import EditSection from './pages/dashboard/EditSection'
 import Home from './pages/Home'
@@ -35,7 +34,8 @@ function Page() {
     case 'post': return <PublicShell><BlogPost slug={r.slug} /></PublicShell>
     case 'landing': { const l = LANDINGS.find((x) => x.slug === r.slug); return <PublicShell>{l ? <LandingPage l={l} /> : <NotFound />}</PublicShell> }
     case 'singer': { const s = find(r.slug); return <><Header /><main>{s ? <SingerPage s={s} /> : ready ? <NotFound /> : wait}</main></> }
-    case 'book': { const s = find(r.slug); if (s && !s.packages.length) return <><Header /><main><SingerPage s={s} /></main></>; return s ? <Book s={s} pkg={r.pkg} /> : <><Header />{ready ? <NotFound /> : wait}</> }
+    // old booking-form links: bookings now happen on WhatsApp from the singer page
+    case 'book': { const s = find(r.slug); return <><Header /><main>{s ? <SingerPage s={s} /> : ready ? <NotFound /> : wait}</main></> }
     case 'login': return <PublicShell><Login /></PublicShell>
     case 'reset': return <PublicShell><ResetPassword /></PublicShell>
     case 'join': return <Join />
