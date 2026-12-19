@@ -10,6 +10,7 @@ BlogPosting JSON-LD, adds it to `/blog` and to `sitemap.xml`. No code changes ar
 
 ## Audience
 1. Hotels, resorts, cafes, wedding families and event planners in Shimla, Kufri, Mashobra, Chail, Naldehra, Narkanda who should **book a singer** (link to `/singers` and the `/shimla/<slug>` pages).
+   Also anyone **elsewhere in Himachal Pradesh** who needs a singer: Manali, Kullu, Kasauli, Solan, Dharamshala, McLeodganj, Dalhousie, Mandi, Palampur, Bir, Khajjiar, Kasol, Barog. Singers travel across Himachal; travel is agreed before booking. For these posts link to `/shimla/himachal-singers`.
 2. Singers and bands who should **register** on the site (link to `/join`).
 
 ## Steps
@@ -19,9 +20,13 @@ BlogPosting JSON-LD, adds it to `/blog` and to `sitemap.xml`. No code changes ar
    live music Shimla, book singer Shimla, New Year party singer Shimla, corporate event singer Shimla, singer in Kufri / Mashobra / Chail,
    book singer for party Shimla, birthday party singer Shimla, ghazal singer Shimla, Punjabi singer Shimla,
    acoustic singer Shimla, cafe live music Shimla.
+   Himachal-wide ideas (about 1 in 3 posts should be one of these): live singer in Himachal Pradesh, live singer Manali,
+   wedding singer Manali, singer in Kasauli, live singer Dharamshala / McLeodganj, singer in Dalhousie / Khajjiar,
+   live singer Kullu, singer in Solan / Barog, Palampur / Bir live music, Himachal destination wedding singer,
+   Pahari singer Himachal, New Year party singer Manali, hotel live music Manali / Kasauli / Dharamshala.
    Goal: the site should rank as the trusted choice for Shimla hotels and for anyone booking a singer for a party.
    Landing pages to link to: /shimla/party-singers, /shimla/ghazal-singers, /shimla/punjabi-singers,
-   /shimla/cafe-live-music, /shimla/acoustic-singers (plus the others in LANDINGS).
+   /shimla/cafe-live-music, /shimla/acoustic-singers, /shimla/himachal-singers (plus the others in LANDINGS).
 2. Create `src/content/blog/<short-keyword-slug>.md` with this front matter:
    ```
    ---
@@ -35,5 +40,6 @@ BlogPosting JSON-LD, adds it to `/blog` and to `sitemap.xml`. No code changes ar
 4. Supported Markdown: `##` and `###` headings, paragraphs, `-` lists, `1.` lists, `> quote`, `**bold**`, `*italic*`, `[text](/path)`. Keep each list or quote as its own block separated by blank lines.
 5. Add 3 or more internal links: `/singers`, a matching `/shimla/<slug>` page (see `LANDINGS` in `src/data/catalog.ts`), `/join` for singer posts, and at least one other `/blog/<slug>` post.
 6. Facts: prices must match the site (solo acoustic from about ₹8,000 for 2 hours, 30% advance, rest after the show). Do not invent hotel names, statistics or quotes.
+   For places outside Shimla, do not quote travel charges or exact distances; say travel is agreed before booking.
 7. Run `npm run build` and confirm `dist/blog/<slug>/index.html` exists and the post is in `dist/sitemap.xml`.
 8. Commit on a branch and open a pull request. Once merged and deployed, the post is live.

@@ -11,7 +11,7 @@ import { repo } from '../lib/repo'
 import { Link, navigate, paths } from '../lib/router'
 import { Seo } from '../lib/seo'
 
-const CITIES = ['Shimla', 'Kufri', 'Mashobra', 'Solan', 'Chail', 'Narkanda', 'Chandigarh', 'Other']
+const CITIES = ['Shimla', 'Kufri', 'Mashobra', 'Solan', 'Chail', 'Narkanda', 'Kasauli', 'Manali', 'Kullu', 'Mandi', 'Dharamshala', 'Dalhousie', 'Chandigarh', 'Other']
 export const igHandle = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '')
 const TAKEN = 'This stage name is already taken. Please choose another.'
 
