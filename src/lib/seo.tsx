@@ -46,8 +46,8 @@ export function headHtml(d: SeoData) {
 export const orgLd = () => ({
   '@context': 'https://schema.org', '@type': 'EntertainmentBusiness', name: SITE_NAME, url: SITE_URL, email: SITE_EMAIL,
   logo: `${SITE_URL}/favicon.svg`, image: `${SITE_URL}/og-image.png`, priceRange: '₹₹',
-  description: 'Book verified live singers and bands in Shimla for hotels, weddings and events.',
-  areaServed: ['Shimla', 'Kufri', 'Mashobra', 'Chail', 'Naldehra', 'Narkanda'],
+  description: 'Book verified live singers and bands in Shimla and across Himachal Pradesh for hotels, weddings and events.',
+  areaServed: ['Shimla', 'Kufri', 'Mashobra', 'Chail', 'Naldehra', 'Narkanda', 'Manali', 'Kullu', 'Kasauli', 'Solan', 'Dharamshala', 'McLeodganj', 'Dalhousie', 'Himachal Pradesh'],
   address: { '@type': 'PostalAddress', addressLocality: 'Shimla', addressRegion: 'Himachal Pradesh', addressCountry: 'IN' },
 })
 export const faqLd = (faq: { q: string; a: string }[]) => ({
