@@ -6,7 +6,7 @@ import type { Repo } from './types'
 
 // Works with no backend: data lives in this browser (localStorage), seeded with demo singers.
 type DB = { singers: Singer[]; priv: SingerPrivate[]; bookings: Booking[]; reviews: Review[]; feedback: Feedback[]; emails: EmailLog[] }
-const KEY = 'lss_demo_db_v4'
+const KEY = 'lss_demo_db_v5'
 const seed = (): DB => ({ singers: demoSingers, priv: demoPrivate, bookings: demoBookings, reviews: demoReviews, feedback: demoFeedback, emails: [] })
 
 function load(): DB {
@@ -61,7 +61,7 @@ export const demoRepo: Repo = {
     let slug = slugify(b.stageName || b.fullName); let n = 1
     while (db.singers.some((x) => x.slug === slug)) slug = slugify(b.stageName || b.fullName) + '-' + ++n
     const avatar = b.photo ? await blobToDataUrl(await compressImage(b.photo, 500, 0.8)) : ''
-    const singer: Singer = { id, slug, stageName: (b.stageName || b.fullName).trim(), performerType: b.performerType, tagline: '', city: b.city || 'Shimla', genres: [], languages: [], eventTypes: [], bio: '', experienceYears: 0, avatar, cover: '', packages: [], gallery: [], stories: [], instagram: b.instagram, rating: 0, reviewCount: 0, gigsDone: 0, verified: false, status: 'pending_review', createdAt: now() }
+    const singer: Singer = { id, slug, stageName: (b.stageName || b.fullName).trim(), performerType: b.performerType, tagline: '', city: b.city || 'Shimla', genres: [], languages: [], eventTypes: [], bio: '', experienceYears: 0, avatar, cover: '', packages: [], gallery: [], stories: [], reels: [], instagram: b.instagram, rating: 0, reviewCount: 0, gigsDone: 0, verified: false, status: 'pending_review', createdAt: now() }
     db.singers.push(singer)
     db.priv.push({ singerId: id, fullName: b.fullName.trim(), email, phone: b.phone, whatsapp: b.whatsappSame ? b.phone : b.whatsapp })
     save(db)

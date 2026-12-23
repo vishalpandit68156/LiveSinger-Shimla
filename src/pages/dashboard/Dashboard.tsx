@@ -120,7 +120,8 @@ function StatusCard({ s }: { s: Singer }) {
 
 function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: SingerBooking[] | null; upcoming: SingerBooking[] }) {
   const [welcome, setWelcome] = useState(false)
-  useEffect(() => { try { if (sessionStorage.getItem('lss_welcome')) { setWelcome(true); sessionStorage.removeItem('lss_welcome') } } catch { /* ignore */ } }, [])
+  const [reelsFailed, setReelsFailed] = useState(false)
+  useEffect(() => { try { if (sessionStorage.getItem('lss_welcome')) { setWelcome(true); sessionStorage.removeItem('lss_welcome') } if (sessionStorage.getItem('lss_reels_failed')) { setReelsFailed(true); sessionStorage.removeItem('lss_reels_failed') } } catch { /* ignore */ } }, [])
   const { pct, sections } = completion(s, p)
   const next = sections.find((x) => !x.done)
   const done = (gigs ?? []).filter((g) => g.status === 'completed')
@@ -128,6 +129,7 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
   return (
     <div className="grid gap-4">
       {welcome && <div className="card flex gap-3 border-green/30 bg-mint p-4"><PartyPopper className="shrink-0 text-green-dark" /><div><b>Welcome to LiveSinger Shimla!</b><p className="text-sm text-ink/75">Your profile is created. Complete the steps below while our team reviews it.</p></div></div>}
+      {reelsFailed && <div className="card border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="alert"><b className="block text-[15px]">Your videos were not uploaded</b>Your profile is saved, but the internet connection dropped during the upload. <Link to={paths.edit('reels')} className="font-semibold underline">Add your videos again</Link></div>}
       <StatusCard s={s} />
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
@@ -164,6 +166,7 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
           <ul className="divide-y divide-line">
             {[
               ['Put your link in your Instagram bio', '/dashboard/share'],
+              ['Upload your best performance videos', paths.edit('reels')],
               ['Post a story after every gig', paths.edit('stories')],
               ['Add a wedding package with clear inclusions', paths.edit('pricing')],
               ['Use bright, recent performance photos', paths.edit('gallery')],

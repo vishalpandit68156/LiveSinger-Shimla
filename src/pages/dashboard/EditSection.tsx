@@ -1,6 +1,7 @@
 import { ImagePlus, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Photo } from '../../components/Photo'
+import { ReelsInput, reelsPending, toDrafts, uploadReels, type ReelDraft } from '../../components/ReelsInput'
 import { AppBar, Chips, Field } from '../../components/ui'
 import { EVENTS, GENRES, PERFORMER_TYPES } from '../../data/catalog'
 import type { Media, PricePackage, Singer, SingerPrivate } from '../../data/types'
@@ -11,7 +12,7 @@ import { igHandle } from '../Join'
 import { NeedLogin } from './Dashboard'
 import { useMine } from './useMine'
 
-const TITLES: Record<string, string> = { basic: 'Basic details', photo: 'Profile photo', about: 'About you', pricing: 'Price per night', gallery: 'Photo gallery', stories: 'Stories', payout: 'Payout details' }
+const TITLES: Record<string, string> = { basic: 'Basic details', photo: 'Profile photo', about: 'About you', pricing: 'Price per night', gallery: 'Photo gallery', reels: 'Reels', stories: 'Stories', payout: 'Payout details' }
 const uid = () => Math.random().toString(36).slice(2, 9)
 
 export default function EditSection({ section }: { section: string }) {
@@ -24,6 +25,8 @@ export default function EditSection({ section }: { section: string }) {
 function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivate }) {
   const [d, setD] = useState<Singer>(s)
   const [q, setQ] = useState<SingerPrivate>(p)
+  const [reels, setReels] = useState<ReelDraft[]>(() => toDrafts(s.reels))
+  const preparing = reelsPending(reels)
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   const up = <K extends keyof Singer>(k: K, v: Singer[K]) => { setD({ ...d, [k]: v }); setErr('') }
@@ -68,6 +71,7 @@ function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivat
       if (section === 'gallery' && !d.cover && d.gallery[0]) patch.cover = d.gallery[0].url
       const privKeys: Record<string, (keyof SingerPrivate)[]> = { basic: ['fullName', 'phone', 'whatsapp'], payout: ['payoutUpi', 'idProof'] }
       const pp = privKeys[section] ? Object.fromEntries(privKeys[section].map((k) => [k, q[k]])) as Partial<SingerPrivate> : undefined
+      if (section === 'reels') patch.reels = await uploadReels(reels, setBusy)
       await repo.updateMine(patch, pp)
       navigate('/dashboard/profile')
     } catch (x) { setErr((x as Error).message || 'Could not save. Please try again.') } finally { setBusy('') }
@@ -141,6 +145,10 @@ function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivat
       {section === 'stories' && d.stories.length > 0 && <div className="grid gap-2">{d.stories.map((m, i) => <Field key={m.id} label={`Story ${i + 1} title`}><input className="field" maxLength={24} value={m.caption ?? ''} onChange={(e) => up('stories', d.stories.map((y, j) => (j === i ? { ...y, caption: e.target.value } : y)))} /></Field>)}</div>}
     </>
   }
+  if (section === 'reels') body = <>
+    <p className="text-sm muted">Clients watch these on your page, with sound. Choose videos where your voice is clear.</p>
+    <ReelsInput value={reels} onChange={setReels} />
+  </>
   if (section === 'payout') body = <>
     <Field label="UPI ID" help="Your payment for each show is sent here. Private."><input className="field" value={q.payoutUpi ?? ''} onChange={(e) => uq('payoutUpi', e.target.value.trim())} placeholder="name@okaxis" autoCapitalize="off" /></Field>
     <label className="flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-line p-4 hover:border-green">
@@ -156,7 +164,7 @@ function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivat
       <AppBar title={TITLES[section] ?? 'Edit profile'} back="/dashboard/profile" />
       <div className="wrap max-w-xl py-5"><div className="card sheet-in grid gap-5 p-5">{body}{err && <p className="err" role="alert">{err}</p>}</div></div>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="wrap flex max-w-xl gap-3 py-3"><button onClick={() => navigate('/dashboard/profile')} className="btn btn-outline">Cancel</button><button onClick={save} disabled={!!busy} className="btn btn-primary flex-1">{busy || 'Save'}</button></div>
+        <div className="wrap flex max-w-xl gap-3 py-3"><button onClick={() => navigate('/dashboard/profile')} className="btn btn-outline">Cancel</button><button onClick={save} disabled={!!busy || preparing} className="btn btn-primary flex-1">{busy || (preparing ? 'Preparing video…' : 'Save')}</button></div>
       </div>
     </div>
   )

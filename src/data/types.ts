@@ -10,7 +10,7 @@ export type PerformerType = 'Solo singer' | 'Duo' | 'Band'
 export type SingerStatus = 'pending_review' | 'approved' | 'rejected' | 'suspended'
 
 export interface PricePackage { id: string; name: string; durationHrs: number; price: number; includes: string[] }
-export interface Media { id: string; kind: 'image' | 'video'; url: string; caption?: string }
+export interface Media { id: string; kind: 'image' | 'video'; url: string; caption?: string; /** still picture of a video */ poster?: string }
 
 export interface Singer {
   id: string
@@ -30,6 +30,8 @@ export interface Singer {
   packages: PricePackage[]
   gallery: Media[]
   stories: Media[]
+  /** Performance videos the singer uploads, shown as upright frames. */
+  reels: Media[]
   instagram?: string
   youtube?: string
   rating: number

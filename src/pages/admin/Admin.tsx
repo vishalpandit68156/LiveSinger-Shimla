@@ -226,6 +226,8 @@ export function AdminSingerDetail({ id }: { id: string }) {
             {s.packages.length ? <ul className="mt-1 divide-y divide-line text-[15px]">{s.packages.map((x) => <li key={x.id} className="flex justify-between py-2"><span>{x.name} · {x.durationHrs}h</span><b>{inr(x.price)}</b></li>)}</ul> : <p className="text-sm muted">None yet</p>}
             <h3 className="mt-5 text-sm font-bold">Photos ({s.gallery.length}) · Stories ({s.stories.length})</h3>
             <div className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-6">{[...s.gallery, ...s.stories].map((m) => m.kind === 'video' ? <video key={m.id} src={m.url} className="aspect-square w-full rounded-lg object-cover" muted /> : <Photo key={m.id} src={m.url} alt="" name={m.caption ?? 'Photo'} className="aspect-square w-full rounded-lg" />)}</div>
+            <h3 className="mt-5 text-sm font-bold">Reels ({s.reels.length})</h3>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{s.reels.map((m) => <video key={m.id} src={m.url} poster={m.poster} controls playsInline preload={m.poster ? 'none' : 'metadata'} className="aspect-[9/16] w-full rounded-lg bg-black object-contain" />)}</div>
           </div>
         </div>
 
