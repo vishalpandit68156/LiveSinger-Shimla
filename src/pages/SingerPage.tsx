@@ -41,7 +41,7 @@ export default function SingerPage({ s }: { s: Singer }) {
 
   return (
     <div className="pb-20 md:pb-0">
-      <Seo title={`${s.stageName} – ${main} ${s.performerType === 'Band' ? 'Band' : 'Singer'} in Shimla | Book Online`} description={`${s.stageName} is a verified ${s.genres.slice(0, 2).join(' & ')} ${s.performerType.toLowerCase()} in ${s.city}. ${s.tagline}. ${priced ? `From ${inr(from)} per night. ` : ''}Book online with LiveSinger Shimla.`} path={paths.singer(s.slug)} image={s.cover || s.avatar}
+      <Seo title={`${s.stageName} – ${main} ${s.performerType === 'Band' ? 'Band' : 'Singer'} in Shimla | Book Online`} description={`${s.stageName} is a verified ${s.genres.slice(0, 2).join(' & ')} ${s.performerType.toLowerCase()} in ${s.city}. ${s.tagline}. ${priced ? `Starting from ${inr(from)} per night. ` : ''}Book online with LiveSinger Shimla.`} path={paths.singer(s.slug)} image={s.cover || s.avatar}
         jsonLd={[personLd(s, rv), crumbsLd([['Home', '/'], ['Singers', paths.singers], [s.stageName, paths.singer(s.slug)]])]} />
 
       <div className="wrap pt-4 sm:pt-6">
@@ -99,7 +99,7 @@ export default function SingerPage({ s }: { s: Singer }) {
                     <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm muted">{p.includes.map((x) => <li key={x} className="flex items-center gap-1"><Check size={14} className="text-green" />{x}</li>)}</ul>
                   </div>
                   <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                    <b className="text-[22px]">{inr(p.price)}<span className="text-sm font-medium muted"> / night</span></b>
+                    <div className="sm:text-right"><p className="text-xs muted">Starting from</p><b className="text-[22px]">{inr(p.price)}<span className="text-sm font-medium muted"> / night</span></b></div>
                     <a href={bookingWhatsApp(s, p)} target="_blank" rel="noopener" className="btn btn-primary btn-sm"><MessageCircle size={16} /> Book now</a>
                   </div>
                 </div>
@@ -127,7 +127,7 @@ export default function SingerPage({ s }: { s: Singer }) {
 
         <aside className="hidden lg:block">
           <div className="card sticky top-24 mt-6 p-5">
-            <p className="text-sm muted">Price</p>
+            <p className="text-sm muted">{priced ? 'Starting from' : 'Price'}</p>
             <p className="text-[28px] font-extrabold">{priced ? <>{inr(from)}<span className="text-base font-medium muted"> / night</span></> : 'On request'}</p>
             {priced && <p className="mt-1 text-sm font-medium text-green-dark">{MULTI_NIGHT}</p>}
             <a {...waProps} className="btn btn-primary mt-4 w-full"><MessageCircle size={18} /> {priced ? 'Book now on WhatsApp' : 'Ask price on WhatsApp'}</a>
@@ -142,7 +142,7 @@ export default function SingerPage({ s }: { s: Singer }) {
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 py-3 lg:hidden" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
         <div className="flex items-center gap-3">
-          <div className="flex-1"><p className="text-xs muted">Price</p><p className="text-lg font-extrabold leading-tight">{priced ? <>{inr(from)}<span className="text-sm font-medium muted"> / night</span></> : 'On request'}</p></div>
+          <div className="flex-1"><p className="text-xs muted">{priced ? 'Starting from' : 'Price'}</p><p className="text-lg font-extrabold leading-tight">{priced ? <>{inr(from)}<span className="text-sm font-medium muted"> / night</span></> : 'On request'}</p></div>
           <a {...waProps} className="btn btn-primary flex-1"><MessageCircle size={18} /> {priced ? 'Book now' : 'Ask price'}</a>
         </div>
       </div>
