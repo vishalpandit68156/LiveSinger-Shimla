@@ -17,8 +17,8 @@ const packages = (base: number, band = false) => band
     ]
 
 const gallery = (o: number) => ['Hotel lounge evening', 'Wedding sangeet', 'Mall Road cafe', 'Winter festival stage', 'Rooftop dinner set', 'New Year night'].map((caption, i) => ({ id: `g${o}${i}`, kind: 'image' as const, url: pic(o + i, 800), caption }))
-const reels = (o: number) => Array.from({ length: 5 }, (_, i) => {
-  const file = `${import.meta.env.BASE_URL}videos/${['live-singer-in-shimla-hotel-night', 'live-show-in-shimla-band', 'club-night-live-singer-shimla', 'best-singer-in-shimla', 'hotel-lawn-live-music-shimla'][(o + i) % 5]}`
+const reels = (o: number) => Array.from({ length: 6 }, (_, i) => {
+  const file = `${import.meta.env.BASE_URL}videos/${['live-singer-in-shimla-hotel-night', 'garden-party-live-singer-shimla', 'live-show-in-shimla-band', 'club-night-live-singer-shimla', 'best-singer-in-shimla', 'hotel-lawn-live-music-shimla'][(o + i) % 6]}`
   return { id: `r${o}${i}`, kind: 'video' as const, url: `${file}.mp4`, poster: `${file}.jpg` }
 })
 const stories = (o: number) => ['Last night', 'Soundcheck', 'Crowd favourite', 'Backstage'].map((caption, i) => ({ id: `s${o}${i}`, kind: 'image' as const, url: pic(o + i * 3, 720), caption }))
