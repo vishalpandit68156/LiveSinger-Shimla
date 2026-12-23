@@ -11,7 +11,7 @@ export function bookingWhatsApp(s: Singer, pkg?: PricePackage) {
   const lines = [
     `Hi LiveSinger Shimla, I want to book *${s.stageName}*.`,
     `${s.performerType} · ${s.genres.slice(0, 3).join(', ')}`,
-    pkg ? `Package: ${pkg.name} (${pkg.durationHrs} hrs) · ${inr(pkg.price)} / night` : '',
+    pkg ? `Package: ${pkg.name} (${pkg.durationHrs} hrs) · Starting from ${inr(pkg.price)} / night` : '',
     `Profile: ${SITE_URL}${paths.singer(s.slug)}`,
     '',
     'Event date: ',
