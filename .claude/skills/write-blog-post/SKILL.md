@@ -43,3 +43,14 @@ BlogPosting JSON-LD, adds it to `/blog` and to `sitemap.xml`. No code changes ar
    For places outside Shimla, do not quote travel charges or exact distances; say travel is agreed before booking.
 7. Run `npm run build` and confirm `dist/blog/<slug>/index.html` exists and the post is in `dist/sitemap.xml`.
 8. Commit on a branch and open a pull request. Once merged and deployed, the post is live.
+
+## Posts with a video
+Put `<name>.mp4` (H.264, faststart, under about 3 MB) and a cover picture `<name>.jpg` in `public/videos/`, then add to the front matter:
+```
+video: <name>
+videoSize: 576x1024
+videoSeconds: 18
+videoTitle: <what the video shows>
+whatsapp: <message typed in for the reader; | starts a new line>
+```
+The page then shows the video with a WhatsApp button under it and again at the end, and adds VideoObject data for Google.

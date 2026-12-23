@@ -6,10 +6,17 @@
 //   date: 2026-11-26
 //   keywords: live singer Shimla, singer live show
 //   ---
+// A post about a video adds these (files go in public/videos/<video>.mp4 + <video>.jpg for the cover picture):
+//   video: file name without extension
+//   videoSize: 576x1024
+//   videoSeconds: 18
+//   videoTitle: What the video shows (caption, and the name Google shows)
+//   whatsapp: Message that is typed in when a reader taps the WhatsApp button (| starts a new line)
 // Add a file, run the build, and the post gets its own pre-rendered page, a card on /blog and a sitemap entry.
 import { toHref } from './router'
 
-export interface Post { slug: string; title: string; description: string; date: string; keywords: string[]; body: string; readMins: number }
+export interface PostVideo { src: string; poster: string; width: number; height: number; seconds: number; title: string; whatsapp: string }
+export interface Post { slug: string; title: string; description: string; date: string; keywords: string[]; body: string; readMins: number; video?: PostVideo }
 
 const files = import.meta.glob('../content/blog/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
@@ -22,11 +29,13 @@ function parse(file: string, raw: string): Post {
     if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim()
   }
   const body = (m?.[2] ?? raw).trim()
+  const [width, height] = (meta.videoSize || '16x9').split('x').map(Number)
   return {
     slug, body,
     title: meta.title || slug, description: meta.description || '', date: meta.date || '',
     keywords: (meta.keywords || '').split(',').map((k) => k.trim()).filter(Boolean),
     readMins: Math.max(1, Math.round(body.split(/\s+/).length / 200)),
+    video: meta.video ? { src: `/videos/${meta.video}.mp4`, poster: `/videos/${meta.video}.jpg`, width, height, seconds: Number(meta.videoSeconds) || 0, title: meta.videoTitle || meta.title, whatsapp: (meta.whatsapp || 'Hi, I want to book a live singer in Shimla.').replace(/\s*\|/g, '\n') } : undefined,
   }
 }
 
