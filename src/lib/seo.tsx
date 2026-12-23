@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect } from 'react'
 import { KEYWORDS, SITE_EMAIL, SITE_NAME, SITE_URL } from './site'
 
-export type SeoData = { title: string; description: string; path: string; image?: string; jsonLd?: object[]; noindex?: boolean; type?: 'website' | 'article'; keywords?: string[] }
+export type SeoData = { title: string; description: string; path: string; image?: string; imageSize?: [number, number]; jsonLd?: object[]; noindex?: boolean; type?: 'website' | 'article'; keywords?: string[] }
 // During prerender the page writes its tags here; in the browser we update <head> directly.
 export const SeoCollector = createContext<{ data?: SeoData } | null>(null)
 
@@ -27,6 +27,7 @@ export function Seo(d: SeoData) {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 export function headHtml(d: SeoData) {
   const url = SITE_URL + d.path
+  const [imgW, imgH] = d.imageSize ?? [1200, 630]
   const img = d.image || `${SITE_URL}/og-image.png`
   return [
     `<title>${esc(d.title)}</title>`,
@@ -36,7 +37,7 @@ export function headHtml(d: SeoData) {
     `<link rel="canonical" href="${url}">`,
     `<meta property="og:type" content="${d.type ?? 'website'}"><meta property="og:site_name" content="${SITE_NAME}">`,
     `<meta property="og:title" content="${esc(d.title)}"><meta property="og:description" content="${esc(d.description)}">`,
-    `<meta property="og:url" content="${url}"><meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_IN">`,
+    `<meta property="og:url" content="${url}"><meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="${imgW}"><meta property="og:image:height" content="${imgH}"><meta property="og:locale" content="en_IN">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="geo.region" content="IN-HP"><meta name="geo.placename" content="Shimla">`,
     ...(d.jsonLd ?? []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`),

@@ -1,9 +1,10 @@
 import { ArrowRight, Calendar, Clock } from 'lucide-react'
 import type { MouseEvent } from 'react'
-import { formatDate, markdownToHtml, POSTS, type Post } from '../lib/blog'
+import { WhatsAppIcon } from '../components/WhatsAppIcon'
+import { formatDate, markdownToHtml, POSTS, type Post, type PostVideo } from '../lib/blog'
 import { Link, navigate, paths } from '../lib/router'
 import { crumbsLd, orgLd, Seo } from '../lib/seo'
-import { SITE_NAME, SITE_URL } from '../lib/site'
+import { SITE_NAME, SITE_URL, SITE_WHATSAPP, whatsappLink } from '../lib/site'
 import { NotFound } from './Static'
 
 export function BlogIndex() {
@@ -44,6 +45,25 @@ function onArticleClick(e: MouseEvent<HTMLElement>) {
   e.preventDefault(); navigate(a.getAttribute('data-internal')!)
 }
 
+const WhatsAppButton = ({ text, label = 'Book on WhatsApp', className = '' }: { text: string; label?: string; className?: string }) => (
+  <a href={whatsappLink(text)} target="_blank" rel="noopener" className={`btn bg-[#25D366] text-white hover:bg-[#1ebe5a] ${className}`}><WhatsAppIcon size={20} /> {label}</a>
+)
+
+function VideoBlock({ v }: { v: PostVideo }) {
+  return (
+    <figure className="mt-6">
+      {/* nothing but the cover picture loads until the reader taps play, so the page stays fast on mobile data */}
+      <video src={v.src} poster={v.poster} width={v.width} height={v.height} controls playsInline preload="none" aria-label={v.title}
+        className="mx-auto block h-auto max-h-[70svh] w-auto max-w-full rounded-2xl bg-ink" style={{ aspectRatio: `${v.width} / ${v.height}` }} />
+      <figcaption className="mt-3 text-center text-sm muted">{v.title}</figcaption>
+      <div className="mt-4 text-center">
+        <WhatsAppButton text={v.whatsapp} className="w-full sm:w-auto" />
+        <p className="mt-2 text-[13px] muted">Message us on +91 {SITE_WHATSAPP.slice(0, 5)} {SITE_WHATSAPP.slice(5)}. Tell us your date, venue and number of guests.</p>
+      </div>
+    </figure>
+  )
+}
+
 export function BlogPost({ slug }: { slug: string }) {
   const p = POSTS.find((x) => x.slug === slug)
   if (!p) return <NotFound />
@@ -53,14 +73,26 @@ export function BlogPost({ slug }: { slug: string }) {
     mainEntityOfPage: url, url, keywords: p.keywords.join(', '), inLanguage: 'en-IN',
     author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL }, publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
   }
+  const videoLd = p.video && {
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: p.video.title, description: p.description, thumbnailUrl: [SITE_URL + p.video.poster],
+    contentUrl: SITE_URL + p.video.src, uploadDate: `${p.date}T00:00:00+05:30`, duration: `PT${p.video.seconds}S`,
+  }
   const more = POSTS.filter((x) => x.slug !== p.slug).slice(0, 3)
   return (
     <article className="wrap max-w-3xl py-8 sm:py-12">
-      <Seo title={p.title.length > 50 ? p.title : `${p.title} – ${SITE_NAME}`} description={p.description} path={paths.post(p.slug)} type="article" keywords={p.keywords} jsonLd={[ld, orgLd(), crumbsLd([['Home', '/'], ['Blog', paths.blog], [p.title, paths.post(p.slug)]])]} />
+      <Seo title={p.title.length > 50 ? p.title : `${p.title} – ${SITE_NAME}`} description={p.description} path={paths.post(p.slug)} type="article" image={p.video && SITE_URL + p.video.poster} imageSize={p.video && [p.video.width, p.video.height]} keywords={p.keywords} jsonLd={[ld, ...(videoLd ? [videoLd] : []), orgLd(), crumbsLd([['Home', '/'], ['Blog', paths.blog], [p.title, paths.post(p.slug)]])]} />
       <nav className="text-sm muted" aria-label="Breadcrumb"><Link to="/" className="hover:text-ink">Home</Link> / <Link to={paths.blog} className="hover:text-ink">Blog</Link></nav>
       <h1 className="mt-3 text-[clamp(28px,4.4vw,42px)] font-extrabold">{p.title}</h1>
       <div className="mt-3"><Meta p={p} /></div>
+      {p.video && <VideoBlock key={p.slug} v={p.video} />}
       <div className="prose-blog mt-8" onClick={onArticleClick} dangerouslySetInnerHTML={{ __html: markdownToHtml(p.body) }} />
+      {p.video && (
+        <div className="card mt-10 p-6 text-center">
+          <b className="block text-[19px]">Check a date for your event</b>
+          <p className="mt-1 text-sm muted">Send your date, venue and number of guests. We reply with singers and prices.</p>
+          <WhatsAppButton text={p.video.whatsapp} label="Message on WhatsApp" className="mt-4 w-full sm:w-auto" />
+        </div>
+      )}
       <aside className="card mt-10 grid gap-4 bg-mint p-6 sm:grid-cols-2">
         <div>
           <b className="block text-[17px]">Need a live singer in Shimla?</b>
