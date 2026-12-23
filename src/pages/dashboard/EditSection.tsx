@@ -120,7 +120,7 @@ function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivat
       )
     })}
     {d.packages.length < 4 && <button type="button" onClick={() => up('packages', [...d.packages, { id: uid(), name: d.packages.length ? '' : 'One night', durationHrs: 3, price: 0, includes: [] }])} className="btn btn-outline"><Plus size={18} /> Add a package</button>}
-    <p className="rounded-2xl bg-mint/60 px-4 py-3 text-sm font-medium text-green-dark">Clients see each price as “₹… / night”. More than one night? Price on discussion: our team talks to the client.</p>
+    <p className="rounded-2xl bg-mint/60 px-4 py-3 text-sm font-medium text-green-dark">Clients see each price as “Starting from ₹… / night”. More than one night? Price on discussion: our team talks to the client.</p>
     <p className="text-sm muted">Our commission is explained in your artist contract.</p>
   </>
   if (section === 'gallery' || section === 'stories') {

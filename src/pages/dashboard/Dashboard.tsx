@@ -232,7 +232,7 @@ function ProfileTab({ s, p }: { s: Singer; p: SingerPrivate }) {
             <p className="text-sm muted">{s.tagline || 'Add a one-line intro in “About you”'}</p>
             <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-sm">
               <span className="muted">{s.genres.slice(0, 2).join(' · ') || 'No genres yet'}</span>
-              <b>{s.packages.length ? `From ${inr(minPrice(s.packages))}` : 'No price yet'}</b>
+              <b>{s.packages.length ? `Starting from ${inr(minPrice(s.packages))}` : 'No price yet'}</b>
             </div>
           </div>
         </div>
