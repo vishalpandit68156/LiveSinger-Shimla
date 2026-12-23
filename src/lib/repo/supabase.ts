@@ -43,7 +43,8 @@ async function saveReels(singerId: string, list: Media[]) {
   const gone = old.filter((o) => !keep.has(o.id))
   if (gone.length) {
     must(await sb!.from('media').delete().in('id', gone.map((o) => o.id)))
-    await sb!.storage.from('singer-media').remove(gone.flatMap((o) => [o.url, o.poster_url]).filter(Boolean).map(filePath))
+    const files = gone.flatMap((o) => [o.url, o.poster_url]).filter((u) => u?.includes('/singer-media/')).map(filePath) // not the clips that are part of the website
+    if (files.length) await sb!.storage.from('singer-media').remove(files)
   }
 }
 
