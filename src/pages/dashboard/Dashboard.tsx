@@ -1,9 +1,10 @@
 import qrcode from 'qrcode-generator'
-import { AlertCircle, X, CalendarCheck, CalendarDays, CheckCircle2, ChevronRight, Circle, Clock, Copy, Download, Eye, Home, IndianRupee, KeyRound, Lightbulb, LifeBuoy, Mail, MapPin, MessageCircle, PartyPopper, Send, Share2, Star, UserRound, Users } from 'lucide-react'
+import { AlertCircle, X, CalendarCheck, CalendarDays, CheckCircle2, ChevronRight, Circle, Clapperboard, Clock, Copy, Download, Eye, Home, IndianRupee, KeyRound, Lightbulb, LifeBuoy, Mail, MapPin, MessageCircle, PartyPopper, Send, Share2, Star, UserRound, Users } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { DashShell, Empty, Panel, Stat, type NavItem } from '../../components/DashShell'
 import { LoginForm } from '../../components/LoginForm'
 import { Photo } from '../../components/Photo'
+import { MAX_REELS } from '../../components/ReelsInput'
 import { SetPasswordModal } from '../../components/Password'
 import { useAuth } from '../../lib/auth'
 import { Progress, StatusBadge, Verified } from '../../components/ui'
@@ -118,6 +119,18 @@ function StatusCard({ s }: { s: Singer }) {
   )
 }
 
+/** Only the logged-in singer sees this; visitors see the videos as Reels on the public page. */
+function VideosCard({ s }: { s: Singer }) {
+  const n = s.reels.length
+  return (
+    <div className="card flex flex-wrap items-center gap-3 p-4">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mint text-green-dark"><Clapperboard size={20} /></span>
+      <div className="min-w-[160px] flex-1"><b className="block">{n ? `${n} ${n === 1 ? 'video' : 'videos'} on your page` : 'Show clients how you sing'}</b><span className="text-sm muted">Your videos play like Reels on your page.</span></div>
+      <Link to={paths.edit('reels')} className="btn btn-primary btn-sm max-sm:w-full">{n < MAX_REELS ? 'Add videos' : 'Edit videos'}</Link>
+    </div>
+  )
+}
+
 function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: SingerBooking[] | null; upcoming: SingerBooking[] }) {
   const [welcome, setWelcome] = useState(false)
   const [reelsFailed, setReelsFailed] = useState(false)
@@ -131,6 +144,7 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
       {welcome && <div className="card flex gap-3 border-green/30 bg-mint p-4"><PartyPopper className="shrink-0 text-green-dark" /><div><b>Welcome to LiveSinger Shimla!</b><p className="text-sm text-ink/75">Your profile is created. Complete the steps below while our team reviews it.</p></div></div>}
       {reelsFailed && <div className="card border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="alert"><b className="block text-[15px]">Your videos were not uploaded</b>Your profile is saved, but the internet connection dropped during the upload. <Link to={paths.edit('reels')} className="font-semibold underline">Add your videos again</Link></div>}
       <StatusCard s={s} />
+      <VideosCard s={s} />
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Panel>
@@ -236,6 +250,7 @@ function ProfileTab({ s, p }: { s: Singer; p: SingerPrivate }) {
             </div>
           </div>
         </div>
+        <VideosCard s={s} />
         {s.status === 'approved' ? <Link to={paths.singer(s.slug)} className="btn btn-outline">Open my public page</Link> : <p className="text-center text-sm muted">Your public page goes live after approval.</p>}
         <PasswordCard email={p.email} />
       </div>
