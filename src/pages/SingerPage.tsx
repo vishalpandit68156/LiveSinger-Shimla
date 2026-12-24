@@ -1,6 +1,7 @@
 import { AtSign, Check, Clock, Languages, MapPin, MessageCircle, Share2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Photo } from '../components/Photo'
+import { Reels } from '../components/Reels'
 import { StoryViewer } from '../components/StoryViewer'
 import { Stars, Verified } from '../components/ui'
 import { inr, minPrice, MULTI_NIGHT } from '../data/catalog'
@@ -88,6 +89,8 @@ export default function SingerPage({ s }: { s: Singer }) {
             </dl>
             {s.instagram && <a href={`https://instagram.com/${s.instagram}`} target="_blank" rel="noopener nofollow" className="btn btn-outline btn-sm mt-4"><AtSign size={16} /> Watch on Instagram</a>}
           </section>
+
+          <Reels items={s.reels} name={s.stageName} />
 
           <section className="mt-10" id="packages"><h2 className="text-xl font-bold">Packages and prices</h2>
             {!priced && <p className="card mt-4 p-5 text-[15px] muted">Prices for {s.stageName} are on request. Message us on WhatsApp and our team will share the price and availability.</p>}

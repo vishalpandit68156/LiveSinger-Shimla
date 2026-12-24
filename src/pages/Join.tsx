@@ -1,7 +1,8 @@
-import { ArrowRight, AtSign, Camera, Check, IndianRupee, Music2, Phone, PlayCircle, UserRound } from 'lucide-react'
+import { ArrowRight, AtSign, Camera, Check, Clapperboard, IndianRupee, Music2, Phone, PlayCircle, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { PasswordInput } from '../components/Password'
+import { ReelsInput, reelsPending, uploadReels, type ReelDraft } from '../components/ReelsInput'
 import { AppBar, Chips, Field } from '../components/ui'
 import { EVENTS, GENRES, PERFORMER_TYPES } from '../data/catalog'
 import type { EventType, Genre, PerformerType } from '../data/types'
@@ -10,6 +11,7 @@ import { checkEmail } from '../lib/emailCheck'
 import { repo } from '../lib/repo'
 import { Link, navigate, paths } from '../lib/router'
 import { Seo } from '../lib/seo'
+import { useVideoUploads } from '../lib/useVideoUploads'
 
 const CITIES = ['Shimla', 'Kufri', 'Mashobra', 'Solan', 'Chail', 'Narkanda', 'Kasauli', 'Manali', 'Kullu', 'Mandi', 'Dharamshala', 'Dalhousie', 'Chandigarh', 'Other']
 export const igHandle = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '')
@@ -158,8 +160,12 @@ function ProfileStep({ email }: { email: string }) {
     genres: [] as Genre[], languages: [] as string[], eventTypes: [] as EventType[], experienceYears: '', city: 'Shimla', bio: '', price: '', hours: '3',
   })
   const [photo, setPhoto] = useState<File | null>(null)
+  const [reels, setReels] = useState<ReelDraft[]>([])
   const [errs, setErrs] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  const [step, setStep] = useState('')
+  const preparing = reelsPending(reels)
+  const videos = useVideoUploads()
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => { setF((o) => ({ ...o, [k]: v })); setErrs((o) => ({ ...o, [k]: '', form: '' })) }
   const digits = (v: string) => v.replace(/\D/g, '').slice(0, 10)
   const preview = photo ? URL.createObjectURL(photo) : ''
@@ -193,6 +199,10 @@ function ProfileStep({ email }: { email: string }) {
         ...(f.genres.length ? { genres: f.genres } : {}), ...(f.languages.length ? { languages: f.languages } : {}), ...(f.eventTypes.length ? { eventTypes: f.eventTypes } : {}),
       }
       await repo.updateMine(extra).catch(() => { /* can be added later in the dashboard */ })
+      if (reels.some((r) => r.video)) {
+        try { await repo.updateMine({ reels: await uploadReels(reels, setStep) }) }
+        catch { try { sessionStorage.setItem('lss_reels_failed', '1') } catch { /* ignore */ } } // the profile is saved; the dashboard asks for the videos again
+      }
       try { sessionStorage.setItem('lss_welcome', '1') } catch { /* ignore */ }
       navigate(paths.dashboard, true)
     } catch (er) {
@@ -271,12 +281,15 @@ function ProfileStep({ email }: { email: string }) {
               <textarea value={f.bio} onChange={(e) => set('bio', e.target.value)} maxLength={600} className="field !min-h-36" placeholder="e.g. Trained in Hindustani classical for 6 years. I perform Bollywood and Sufi at hotels in Shimla." aria-invalid={!!errs.bio} />
             </Field>
           </Block>
+          {videos && <Block icon={<Clapperboard size={20} />} title="Your videos" sub="Optional. Shown like Reels on your page">
+            <ReelsInput value={reels} onChange={setReels} />
+          </Block>}
           </div>
         </div>
 
         <p className="mt-4 px-1 text-sm muted">By continuing you agree that clients you meet through LiveSinger Shimla book you only through the platform. You will get the full artist contract after approval.</p>
         {errs.form && <p className="err mt-3">{errs.form}</p>}
-        <BottomBar busy={busy} label="Next" busyLabel="Creating your profile…" />
+        <BottomBar busy={busy || preparing} label="Next" busyLabel={busy ? step || 'Creating your profile…' : 'Preparing video…'} />
       </form>
     </div>
   )

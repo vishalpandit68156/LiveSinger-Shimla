@@ -22,7 +22,9 @@ export interface Repo {
   mine(): Promise<{ singer: Singer; priv: SingerPrivate } | null>
   register(b: BasicRegistration): Promise<{ slug: string }>
   updateMine(patch: Partial<Singer>, priv?: Partial<SingerPrivate>): Promise<Singer>
-  upload(file: File, folder: 'avatar' | 'gallery' | 'story' | 'id'): Promise<string>
+  upload(file: File, folder: 'avatar' | 'gallery' | 'story' | 'reel' | 'id'): Promise<string>
+  /** False while the live database does not have the video update yet. */
+  canUploadVideos(): Promise<boolean>
   sendFeedback(f: { rating: number; message: string }): Promise<void>
   myBookings(): Promise<SingerBooking[]>
   // admin

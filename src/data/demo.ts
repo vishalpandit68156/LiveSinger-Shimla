@@ -17,6 +17,10 @@ const packages = (base: number, band = false) => band
     ]
 
 const gallery = (o: number) => ['Hotel lounge evening', 'Wedding sangeet', 'Mall Road cafe', 'Winter festival stage', 'Rooftop dinner set', 'New Year night'].map((caption, i) => ({ id: `g${o}${i}`, kind: 'image' as const, url: pic(o + i, 800), caption }))
+const reels = (o: number) => Array.from({ length: 6 }, (_, i) => {
+  const file = `${import.meta.env.BASE_URL}videos/${['live-singer-in-shimla-hotel-night', 'garden-party-live-singer-shimla', 'live-show-in-shimla-band', 'club-night-live-singer-shimla', 'best-singer-in-shimla', 'hotel-lawn-live-music-shimla'][(o + i) % 6]}`
+  return { id: `r${o}${i}`, kind: 'video' as const, url: `${file}.mp4`, poster: `${file}.jpg` }
+})
 const stories = (o: number) => ['Last night', 'Soundcheck', 'Crowd favourite', 'Backstage'].map((caption, i) => ({ id: `s${o}${i}`, kind: 'image' as const, url: pic(o + i * 3, 720), caption }))
 
 type Seed = Pick<Singer, 'id' | 'slug' | 'stageName' | 'performerType' | 'tagline' | 'genres' | 'languages' | 'eventTypes' | 'bio' | 'experienceYears' | 'rating' | 'reviewCount' | 'gigsDone' | 'instagram'> & { base: number; o: number }
@@ -36,15 +40,15 @@ const make = (s: Seed, i: number): Singer => ({
   id: s.id, slug: s.slug, stageName: s.stageName, performerType: s.performerType, tagline: s.tagline, city: 'Shimla',
   genres: s.genres, languages: s.languages, eventTypes: s.eventTypes, bio: s.bio, experienceYears: s.experienceYears,
   avatar: pic(s.o, 400), cover: pic(s.o + 1, 1200), packages: packages(s.base, s.performerType === 'Band'),
-  gallery: gallery(s.o), stories: stories(s.o), instagram: s.instagram, rating: s.rating, reviewCount: s.reviewCount, gigsDone: s.gigsDone,
+  gallery: gallery(s.o), stories: stories(s.o), reels: reels(s.o), instagram: s.instagram, rating: s.rating, reviewCount: s.reviewCount, gigsDone: s.gigsDone,
   viewCount: 180 + s.reviewCount * 9, verified: true, status: 'approved', createdAt: `2026-0${(i % 8) + 1}-12T10:00:00Z`, approvedAt: `2026-0${(i % 8) + 1}-13T10:00:00Z`,
 })
 
 export const demoSingers: Singer[] = [
   ...seeds.map(make),
   // two fresh registrations waiting for admin review
-  { id: 'd9', slug: 'tanya-verma', stageName: 'Tanya Verma', performerType: 'Solo singer', tagline: '', city: 'Shimla', genres: ['Bollywood'], languages: ['Hindi'], eventTypes: [], bio: '', experienceYears: 0, avatar: pic(2, 400), cover: '', packages: [], gallery: [], stories: [], instagram: 'tanya.sings', rating: 0, reviewCount: 0, gigsDone: 0, viewCount: 0, verified: false, status: 'pending_review', createdAt: '2026-11-22T15:20:00Z' },
-  { id: 'd10', slug: 'mountain-strings', stageName: 'Mountain Strings', performerType: 'Band', tagline: 'Acoustic band from Solan', city: 'Solan', genres: ['Acoustic', 'Retro'], languages: ['Hindi', 'English'], eventTypes: ['Cafe & Restaurant'], bio: 'Three friends playing acoustic covers since 2019.', experienceYears: 5, avatar: pic(4, 400), cover: pic(5, 1200), packages: packages(11000, true), gallery: gallery(4).slice(0, 3), stories: [], instagram: 'mountainstrings', rating: 0, reviewCount: 0, gigsDone: 0, viewCount: 0, verified: false, status: 'pending_review', createdAt: '2026-11-23T09:05:00Z' },
+  { id: 'd9', slug: 'tanya-verma', stageName: 'Tanya Verma', performerType: 'Solo singer', tagline: '', city: 'Shimla', genres: ['Bollywood'], languages: ['Hindi'], eventTypes: [], bio: '', experienceYears: 0, avatar: pic(2, 400), cover: '', packages: [], gallery: [], stories: [], reels: [], instagram: 'tanya.sings', rating: 0, reviewCount: 0, gigsDone: 0, viewCount: 0, verified: false, status: 'pending_review', createdAt: '2026-11-22T15:20:00Z' },
+  { id: 'd10', slug: 'mountain-strings', stageName: 'Mountain Strings', performerType: 'Band', tagline: 'Acoustic band from Solan', city: 'Solan', genres: ['Acoustic', 'Retro'], languages: ['Hindi', 'English'], eventTypes: ['Cafe & Restaurant'], bio: 'Three friends playing acoustic covers since 2019.', experienceYears: 5, avatar: pic(4, 400), cover: pic(5, 1200), packages: packages(11000, true), gallery: gallery(4).slice(0, 3), stories: [], reels: [], instagram: 'mountainstrings', rating: 0, reviewCount: 0, gigsDone: 0, viewCount: 0, verified: false, status: 'pending_review', createdAt: '2026-11-23T09:05:00Z' },
 ]
 
 export const demoPrivate: SingerPrivate[] = demoSingers.map((s, i) => ({

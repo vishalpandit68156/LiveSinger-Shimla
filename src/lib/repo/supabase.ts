@@ -1,6 +1,7 @@
-import type { Activity, Booking, Feedback, Review, Singer, SingerBooking, SingerPrivate } from '../../data/types'
+import type { Activity, Booking, Feedback, Media, Review, Singer, SingerBooking, SingerPrivate } from '../../data/types'
 import { compressImage } from '../image'
 import { sb } from '../supabase'
+import { SITE_REELS } from '../../data/siteReels'
 import type { Repo } from './types'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -8,18 +9,20 @@ const SEL = '*, packages(*), media(*)'
 
 export const toSinger = (r: Row): Singer => {
   const m = ((r.media ?? []) as Row[]).sort((a, b) => a.sort - b.sort)
-  const media = (pl: string) => m.filter((x) => x.placement === pl).map((x) => ({ id: x.id, kind: x.kind, url: x.url, caption: x.caption ?? undefined }))
+  const media = (pl: string) => m.filter((x) => x.placement === pl).map((x) => ({ id: x.id, kind: x.kind, url: x.url, caption: x.caption ?? undefined, poster: x.poster_url ?? undefined }))
+  const reels = media('reel')
   return {
     id: r.id, userId: r.user_id, slug: r.slug, stageName: r.stage_name, performerType: r.performer_type ?? 'Solo singer', tagline: r.tagline ?? '', city: r.city ?? 'Shimla',
     genres: r.genres ?? [], languages: r.languages ?? [], eventTypes: r.event_types ?? [], bio: r.bio ?? '', experienceYears: r.experience_years ?? 0,
     avatar: r.avatar_url ?? '', cover: r.cover_url ?? '',
     packages: ((r.packages ?? []) as Row[]).sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.name, durationHrs: p.duration_hrs, price: p.price, includes: p.includes ?? [] })),
-    gallery: media('gallery'), stories: media('story'), instagram: r.instagram ?? undefined, youtube: r.youtube ?? undefined,
+    gallery: media('gallery'), stories: media('story'), reels: reels.length ? reels : SITE_REELS[r.slug] ?? [], instagram: r.instagram ?? undefined, youtube: r.youtube ?? undefined,
     rating: Number(r.rating ?? 0), reviewCount: r.review_count ?? 0, gigsDone: r.gigs_done ?? 0, viewCount: r.view_count ?? 0, verified: !!r.verified, status: r.status,
     createdAt: r.created_at, approvedAt: r.approved_at ?? undefined, adminNote: r.admin_note ?? undefined,
   }
 }
 const toPriv = (p: Row | null | undefined): SingerPrivate | null => p ? ({ singerId: p.singer_id, fullName: p.full_name, email: p.email, phone: p.phone ?? '', whatsapp: p.whatsapp ?? undefined, payoutUpi: p.payout_upi ?? undefined, idProof: p.id_proof_path ?? undefined, contractSignedAt: p.contract_signed_at ?? undefined, commissionPct: p.commission_pct ?? undefined }) : null
+const filePath = (url: string) => url.split('/singer-media/')[1] ?? url
 const one = <T,>(x: T | T[] | null | undefined) => (Array.isArray(x) ? x[0] : x) ?? null
 const TAKEN = 'This stage name is already taken. Please choose another.'
 const must = <T,>(r: { data: T; error: unknown }) => {
@@ -30,6 +33,22 @@ const must = <T,>(r: { data: T; error: unknown }) => {
 }
 
 async function userId() { const { data } = await sb!.auth.getUser(); if (!data.user) throw new Error('Please log in first'); return data.user }
+
+/** Adds and removes only what changed. Removed videos are also deleted from storage, because they take a lot of space. */
+async function saveReels(singerId: string, list: Media[]) {
+  const old = must(await sb!.from('media').select('id, url, poster_url, sort').eq('singer_id', singerId).eq('placement', 'reel')) as Row[]
+  const keep = new Set(list.map((x) => x.id))
+  const known = new Set(old.map((o) => o.id))
+  const next = Math.max(-1, ...old.map((o) => o.sort)) + 1
+  const added = list.filter((x) => !known.has(x.id))
+  if (added.length) must(await sb!.from('media').insert(added.map((x, i) => ({ singer_id: singerId, kind: 'video', placement: 'reel', url: x.url, path: filePath(x.url), poster_url: x.poster ?? null, sort: next + i }))))
+  const gone = old.filter((o) => !keep.has(o.id))
+  if (gone.length) {
+    must(await sb!.from('media').delete().in('id', gone.map((o) => o.id)))
+    const files = gone.flatMap((o) => [o.url, o.poster_url]).filter((u) => u?.includes('/singer-media/')).map(filePath) // not the clips that are part of the website
+    if (files.length) await sb!.storage.from('singer-media').remove(files)
+  }
+}
 
 export const supabaseRepo: Repo = {
   live: true,
@@ -80,8 +99,9 @@ export const supabaseRepo: Repo = {
     for (const [key, placement] of [['gallery', 'gallery'], ['stories', 'story']] as const) {
       const list = patch[key]; if (!list) continue
       must(await sb!.from('media').delete().eq('singer_id', id).eq('placement', placement))
-      if (list.length) must(await sb!.from('media').insert(list.map((x, i) => ({ singer_id: id, kind: x.kind, placement, url: x.url, path: x.url.split('/singer-media/')[1] ?? x.url, caption: x.caption ?? null, sort: i }))))
+      if (list.length) must(await sb!.from('media').insert(list.map((x, i) => ({ singer_id: id, kind: x.kind, placement, url: x.url, path: filePath(x.url), caption: x.caption ?? null, sort: i }))))
     }
+    if (patch.reels) await saveReels(id, patch.reels)
     if (priv) {
       const pr: Row = {}
       if (priv.fullName !== undefined) pr.full_name = priv.fullName
@@ -105,6 +125,7 @@ export const supabaseRepo: Repo = {
     must(await sb!.storage.from(bucket).upload(path, body, { contentType: body.type || file.type, cacheControl: '31536000' }))
     return bucket === 'singer-private' ? path : sb!.storage.from(bucket).getPublicUrl(path).data.publicUrl
   },
+  async canUploadVideos() { return !(await sb!.from('media').select('poster_url').limit(1)).error },
   async sendFeedback(f) {
     const m = await this.mine().catch(() => null)
     must(await sb!.from('feedback').insert({ singer_id: m?.singer.id ?? null, from_name: m?.singer.stageName ?? 'Guest', rating: f.rating, message: f.message }))

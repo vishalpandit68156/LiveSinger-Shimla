@@ -55,6 +55,13 @@ select cron.schedule('send-emails', '*/10 * * * *', $$
     headers := '{"Authorization": "Bearer <service-role-key>"}'::jsonb) $$);
 ```
 
+## Reels
+Singers upload up to 8 performance videos in the signup form or in Dashboard → Reels. They show as upright frames on the singer page.
+The browser shrinks each video before upload (720p, first 60 seconds, about 12 MB a minute, see `src/lib/video.ts`).
+Video upload stays hidden until `supabase/migrations/008_singer_reels.sql` has run, then appears without a new deploy.
+`src/data/siteReels.ts` holds clips that ship with the website for singers who have no saved videos yet.
+Supabase Free includes 1 GB of storage and 5 GB + 5 GB cached downloads a month; past that Supabase pauses uploads and playback until the plan is upgraded.
+
 ## Rules enforced by the database (tested on Postgres 16)
 - Singers cannot approve or verify themselves or change ratings. Editing after "changes requested" re-submits for review.
 - Phone, WhatsApp, email and UPI live in `singer_private`: only the singer and admins can read them.
