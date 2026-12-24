@@ -12,13 +12,21 @@
 //   videoSeconds: 18
 //   videoTitle: What the video shows (caption, and the name Google shows)
 //   whatsapp: Message that is typed in when a reader taps the WhatsApp button (| starts a new line)
+// More videos can go between the paragraphs, each on its own line: !video[Caption](file-name 464x832 24)  (size, then seconds)
 // Add a file, run the build, and the post gets its own pre-rendered page, a card on /blog and a sitemap entry.
 import { toHref } from './router'
 
 export interface PostVideo { src: string; poster: string; width: number; height: number; seconds: number; title: string; whatsapp: string }
-export interface Post { slug: string; title: string; description: string; date: string; keywords: string[]; body: string; readMins: number; video?: PostVideo }
+export interface Clip { src: string; poster: string; width: number; height: number; seconds: number; title: string }
+export interface Post { slug: string; title: string; description: string; date: string; keywords: string[]; body: string; readMins: number; video?: PostVideo; clips: Clip[] }
 
 const files = import.meta.glob('../content/blog/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+
+const CLIP = /^!video\[([^\]]+)\]\(([\w-]+) (\d+)x(\d+) (\d+)\)$/
+function parseClip(line: string): Clip | undefined {
+  const m = line.trim().match(CLIP)
+  return m ? { title: m[1], src: `/videos/${m[2]}.mp4`, poster: `/videos/${m[2]}.jpg`, width: Number(m[3]), height: Number(m[4]), seconds: Number(m[5]) } : undefined
+}
 
 function parse(file: string, raw: string): Post {
   const slug = file.split('/').pop()!.replace(/\.md$/, '')
@@ -32,6 +40,7 @@ function parse(file: string, raw: string): Post {
   const [width, height] = (meta.videoSize || '16x9').split('x').map(Number)
   return {
     slug, body,
+    clips: body.split('\n').map(parseClip).filter((c): c is Clip => !!c),
     title: meta.title || slug, description: meta.description || '', date: meta.date || '',
     keywords: (meta.keywords || '').split(',').map((k) => k.trim()).filter(Boolean),
     readMins: Math.max(1, Math.round(body.split(/\s+/).length / 200)),
@@ -55,6 +64,10 @@ function inline(s: string) {
       url.startsWith('/') ? `<a href="${toHref(url)}" data-internal="${url}">${text}</a>` : `<a href="${url}" rel="noopener" target="_blank">${text}</a>`)
 }
 
+// Same look as the main video: only the cover picture loads until the reader taps play.
+const clipHtml = (c: Clip) =>
+  `<figure class="my-6"><video src="${c.src}" poster="${c.poster}" width="${c.width}" height="${c.height}" controls playsinline preload="none" aria-label="${esc(c.title).replace(/"/g, '&quot;')}" class="mx-auto block h-auto max-h-[70svh] w-auto max-w-full rounded-2xl bg-ink" style="aspect-ratio:${c.width} / ${c.height}"></video><figcaption class="mt-3 text-center text-sm muted">${esc(c.title)}</figcaption></figure>`
+
 export function markdownToHtml(md: string) {
   const out: string[] = []
   // A heading line is always its own block, even without a blank line after it.
@@ -62,6 +75,8 @@ export function markdownToHtml(md: string) {
   for (const block of blocks) {
     const lines = block.trim().split('\n')
     if (!lines[0]) continue
+    const clip = lines.length === 1 && parseClip(lines[0])
+    if (clip) { out.push(clipHtml(clip)); continue }
     const h = lines[0].match(/^(#{2,3})\s+(.*)$/)
     if (h && lines.length === 1) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue }
     if (lines.every((l) => /^[-*]\s+/.test(l))) { out.push(`<ul>${lines.map((l) => `<li>${inline(l.replace(/^[-*]\s+/, ''))}</li>`).join('')}</ul>`); continue }

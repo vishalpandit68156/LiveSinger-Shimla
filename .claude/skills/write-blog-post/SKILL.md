@@ -54,3 +54,5 @@ videoTitle: <what the video shows>
 whatsapp: <message typed in for the reader; | starts a new line>
 ```
 The page then shows the video with a WhatsApp button under it and again at the end, and adds VideoObject data for Google.
+
+To show more videos in the same post, put each on its own line between paragraphs: `!video[Caption](<name> 464x832 24)` (size, then seconds).

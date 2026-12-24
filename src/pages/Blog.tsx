@@ -77,10 +77,14 @@ export function BlogPost({ slug }: { slug: string }) {
     '@context': 'https://schema.org', '@type': 'VideoObject', name: p.video.title, description: p.description, thumbnailUrl: [SITE_URL + p.video.poster],
     contentUrl: SITE_URL + p.video.src, uploadDate: `${p.date}T00:00:00+05:30`, duration: `PT${p.video.seconds}S`,
   }
+  const clipLd = p.clips.map((c) => ({
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: c.title, description: c.title, thumbnailUrl: [SITE_URL + c.poster],
+    contentUrl: SITE_URL + c.src, uploadDate: `${p.date}T00:00:00+05:30`, duration: `PT${c.seconds}S`,
+  }))
   const more = POSTS.filter((x) => x.slug !== p.slug).slice(0, 3)
   return (
     <article className="wrap max-w-3xl py-8 sm:py-12">
-      <Seo title={p.title.length > 50 ? p.title : `${p.title} – ${SITE_NAME}`} description={p.description} path={paths.post(p.slug)} type="article" image={p.video && SITE_URL + p.video.poster} imageSize={p.video && [p.video.width, p.video.height]} keywords={p.keywords} jsonLd={[ld, ...(videoLd ? [videoLd] : []), orgLd(), crumbsLd([['Home', '/'], ['Blog', paths.blog], [p.title, paths.post(p.slug)]])]} />
+      <Seo title={p.title.length > 50 ? p.title : `${p.title} – ${SITE_NAME}`} description={p.description} path={paths.post(p.slug)} type="article" image={p.video && SITE_URL + p.video.poster} imageSize={p.video && [p.video.width, p.video.height]} keywords={p.keywords} jsonLd={[ld, ...(videoLd ? [videoLd] : []), ...clipLd, orgLd(), crumbsLd([['Home', '/'], ['Blog', paths.blog], [p.title, paths.post(p.slug)]])]} />
       <nav className="text-sm muted" aria-label="Breadcrumb"><Link to="/" className="hover:text-ink">Home</Link> / <Link to={paths.blog} className="hover:text-ink">Blog</Link></nav>
       <h1 className="mt-3 text-[clamp(28px,4.4vw,42px)] font-extrabold">{p.title}</h1>
       <div className="mt-3"><Meta p={p} /></div>
