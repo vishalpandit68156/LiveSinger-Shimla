@@ -9,6 +9,7 @@ import { repo } from '../../lib/repo'
 import { navigate, paths } from '../../lib/router'
 import { Seo } from '../../lib/seo'
 import { igHandle } from '../Join'
+import { useVideoUploads } from '../../lib/useVideoUploads'
 import { NeedLogin } from './Dashboard'
 import { useMine } from './useMine'
 
@@ -27,6 +28,7 @@ function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivat
   const [q, setQ] = useState<SingerPrivate>(p)
   const [reels, setReels] = useState<ReelDraft[]>(() => toDrafts(s.reels))
   const preparing = reelsPending(reels)
+  const videos = useVideoUploads()
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   const up = <K extends keyof Singer>(k: K, v: Singer[K]) => { setD({ ...d, [k]: v }); setErr('') }
@@ -145,7 +147,8 @@ function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivat
       {section === 'stories' && d.stories.length > 0 && <div className="grid gap-2">{d.stories.map((m, i) => <Field key={m.id} label={`Story ${i + 1} title`}><input className="field" maxLength={24} value={m.caption ?? ''} onChange={(e) => up('stories', d.stories.map((y, j) => (j === i ? { ...y, caption: e.target.value } : y)))} /></Field>)}</div>}
     </>
   }
-  if (section === 'reels') body = <>
+  if (section === 'reels' && !videos) body = <p className="muted">Video upload is coming soon.</p>
+  if (section === 'reels' && videos) body = <>
     <p className="text-sm muted">Clients watch these on your page, with sound. Choose videos where your voice is clear.</p>
     <ReelsInput value={reels} onChange={setReels} />
   </>
@@ -164,7 +167,7 @@ function Editor({ section, s, p }: { section: string; s: Singer; p: SingerPrivat
       <AppBar title={TITLES[section] ?? 'Edit profile'} back="/dashboard/profile" />
       <div className="wrap max-w-xl py-5"><div className="card sheet-in grid gap-5 p-5">{body}{err && <p className="err" role="alert">{err}</p>}</div></div>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="wrap flex max-w-xl gap-3 py-3"><button onClick={() => navigate('/dashboard/profile')} className="btn btn-outline">Cancel</button><button onClick={save} disabled={!!busy || preparing} className="btn btn-primary flex-1">{busy || (preparing ? 'Preparing video…' : 'Save')}</button></div>
+        <div className="wrap flex max-w-xl gap-3 py-3"><button onClick={() => navigate('/dashboard/profile')} className="btn btn-outline">Cancel</button><button onClick={save} disabled={!!busy || preparing || (section === 'reels' && !videos)} className="btn btn-primary flex-1">{busy || (preparing ? 'Preparing video…' : 'Save')}</button></div>
       </div>
     </div>
   )

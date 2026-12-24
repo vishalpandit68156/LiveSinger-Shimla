@@ -84,6 +84,7 @@ export const demoRepo: Repo = {
     if (blob.size > 1.5e6) return URL.createObjectURL(blob) // too big for demo storage: this session only
     return blobToDataUrl(blob)
   },
+  async canUploadVideos() { return true },
   async sendFeedback(f) {
     const m = await this.mine()
     const db = load()

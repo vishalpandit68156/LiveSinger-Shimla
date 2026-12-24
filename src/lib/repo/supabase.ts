@@ -1,6 +1,7 @@
 import type { Activity, Booking, Feedback, Media, Review, Singer, SingerBooking, SingerPrivate } from '../../data/types'
 import { compressImage } from '../image'
 import { sb } from '../supabase'
+import { SITE_REELS } from '../../data/siteReels'
 import type { Repo } from './types'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -9,12 +10,13 @@ const SEL = '*, packages(*), media(*)'
 export const toSinger = (r: Row): Singer => {
   const m = ((r.media ?? []) as Row[]).sort((a, b) => a.sort - b.sort)
   const media = (pl: string) => m.filter((x) => x.placement === pl).map((x) => ({ id: x.id, kind: x.kind, url: x.url, caption: x.caption ?? undefined, poster: x.poster_url ?? undefined }))
+  const reels = media('reel')
   return {
     id: r.id, userId: r.user_id, slug: r.slug, stageName: r.stage_name, performerType: r.performer_type ?? 'Solo singer', tagline: r.tagline ?? '', city: r.city ?? 'Shimla',
     genres: r.genres ?? [], languages: r.languages ?? [], eventTypes: r.event_types ?? [], bio: r.bio ?? '', experienceYears: r.experience_years ?? 0,
     avatar: r.avatar_url ?? '', cover: r.cover_url ?? '',
     packages: ((r.packages ?? []) as Row[]).sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.name, durationHrs: p.duration_hrs, price: p.price, includes: p.includes ?? [] })),
-    gallery: media('gallery'), stories: media('story'), reels: media('reel'), instagram: r.instagram ?? undefined, youtube: r.youtube ?? undefined,
+    gallery: media('gallery'), stories: media('story'), reels: reels.length ? reels : SITE_REELS[r.slug] ?? [], instagram: r.instagram ?? undefined, youtube: r.youtube ?? undefined,
     rating: Number(r.rating ?? 0), reviewCount: r.review_count ?? 0, gigsDone: r.gigs_done ?? 0, viewCount: r.view_count ?? 0, verified: !!r.verified, status: r.status,
     createdAt: r.created_at, approvedAt: r.approved_at ?? undefined, adminNote: r.admin_note ?? undefined,
   }
@@ -123,6 +125,7 @@ export const supabaseRepo: Repo = {
     must(await sb!.storage.from(bucket).upload(path, body, { contentType: body.type || file.type, cacheControl: '31536000' }))
     return bucket === 'singer-private' ? path : sb!.storage.from(bucket).getPublicUrl(path).data.publicUrl
   },
+  async canUploadVideos() { return !(await sb!.from('media').select('poster_url').limit(1)).error },
   async sendFeedback(f) {
     const m = await this.mine().catch(() => null)
     must(await sb!.from('feedback').insert({ singer_id: m?.singer.id ?? null, from_name: m?.singer.stageName ?? 'Guest', rating: f.rating, message: f.message }))

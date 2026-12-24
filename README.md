@@ -58,7 +58,8 @@ select cron.schedule('send-emails', '*/10 * * * *', $$
 ## Reels
 Singers upload up to 8 performance videos in the signup form or in Dashboard → Reels. They show as upright frames on the singer page.
 The browser shrinks each video before upload (720p, first 60 seconds, about 12 MB a minute, see `src/lib/video.ts`).
-Run `supabase/migrations/008_singer_reels.sql` **before** deploying this version.
+Video upload stays hidden until `supabase/migrations/008_singer_reels.sql` has run, then appears without a new deploy.
+`src/data/siteReels.ts` holds clips that ship with the website for singers who have no saved videos yet.
 Supabase Free includes 1 GB of storage and 5 GB + 5 GB cached downloads a month; past that Supabase pauses uploads and playback until the plan is upgraded.
 
 ## Rules enforced by the database (tested on Postgres 16)

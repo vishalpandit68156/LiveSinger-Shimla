@@ -15,6 +15,7 @@ import { repo } from '../../lib/repo'
 import { Link, navigate, paths } from '../../lib/router'
 import { Seo } from '../../lib/seo'
 import { SITE_EMAIL, SITE_URL } from '../../lib/site'
+import { useVideoUploads } from '../../lib/useVideoUploads'
 import { useMine } from './useMine'
 
 export function NeedLogin({ next }: { next: string }) {
@@ -62,7 +63,8 @@ export default function Dashboard({ tab }: { tab: string }) {
 /* ───────── Profile completion toast (once per visit, after login) ───────── */
 const TOAST_KEY = 'lss_completion_toast'
 function CompletionToast({ s, p }: { s: Singer; p: SingerPrivate }) {
-  const { pct, sections } = completion(s, p)
+  const videos = useVideoUploads()
+  const { pct, sections } = completion(s, p, videos)
   const next = sections.find((x) => !x.done)
   const [open, setOpen] = useState(() => { try { return sessionStorage.getItem(TOAST_KEY) !== '1' } catch { return false } })
   useEffect(() => {
@@ -135,7 +137,8 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
   const [welcome, setWelcome] = useState(false)
   const [reelsFailed, setReelsFailed] = useState(false)
   useEffect(() => { try { if (sessionStorage.getItem('lss_welcome')) { setWelcome(true); sessionStorage.removeItem('lss_welcome') } if (sessionStorage.getItem('lss_reels_failed')) { setReelsFailed(true); sessionStorage.removeItem('lss_reels_failed') } } catch { /* ignore */ } }, [])
-  const { pct, sections } = completion(s, p)
+  const videos = useVideoUploads()
+  const { pct, sections } = completion(s, p, videos)
   const next = sections.find((x) => !x.done)
   const done = (gigs ?? []).filter((g) => g.status === 'completed')
   const earned = done.reduce((a, g) => a + g.payout, 0)
@@ -144,7 +147,7 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
       {welcome && <div className="card flex gap-3 border-green/30 bg-mint p-4"><PartyPopper className="shrink-0 text-green-dark" /><div><b>Welcome to LiveSinger Shimla!</b><p className="text-sm text-ink/75">Your profile is created. Complete the steps below while our team reviews it.</p></div></div>}
       {reelsFailed && <div className="card border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="alert"><b className="block text-[15px]">Your videos were not uploaded</b>Your profile is saved, but the internet connection dropped during the upload. <Link to={paths.edit('reels')} className="font-semibold underline">Add your videos again</Link></div>}
       <StatusCard s={s} />
-      <VideosCard s={s} />
+      {videos && <VideosCard s={s} />}
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Panel>
@@ -180,7 +183,7 @@ function HomeTab({ s, p, gigs, upcoming }: { s: Singer; p: SingerPrivate; gigs: 
           <ul className="divide-y divide-line">
             {[
               ['Put your link in your Instagram bio', '/dashboard/share'],
-              ['Upload your best performance videos', paths.edit('reels')],
+              ...(videos ? [['Upload your best performance videos', paths.edit('reels')]] : []),
               ['Post a story after every gig', paths.edit('stories')],
               ['Add a wedding package with clear inclusions', paths.edit('pricing')],
               ['Use bright, recent performance photos', paths.edit('gallery')],
@@ -234,7 +237,8 @@ function GigsTab({ gigs }: { gigs: SingerBooking[] | null }) {
 
 /* ───────── Profile ───────── */
 function ProfileTab({ s, p }: { s: Singer; p: SingerPrivate }) {
-  const { pct, sections } = completion(s, p)
+  const videos = useVideoUploads()
+  const { pct, sections } = completion(s, p, videos)
   return (
     <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
       <div className="grid h-fit gap-3">
@@ -250,7 +254,7 @@ function ProfileTab({ s, p }: { s: Singer; p: SingerPrivate }) {
             </div>
           </div>
         </div>
-        <VideosCard s={s} />
+        {videos && <VideosCard s={s} />}
         {s.status === 'approved' ? <Link to={paths.singer(s.slug)} className="btn btn-outline">Open my public page</Link> : <p className="text-center text-sm muted">Your public page goes live after approval.</p>}
         <PasswordCard email={p.email} />
       </div>

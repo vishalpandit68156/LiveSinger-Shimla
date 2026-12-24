@@ -11,6 +11,7 @@ import { checkEmail } from '../lib/emailCheck'
 import { repo } from '../lib/repo'
 import { Link, navigate, paths } from '../lib/router'
 import { Seo } from '../lib/seo'
+import { useVideoUploads } from '../lib/useVideoUploads'
 
 const CITIES = ['Shimla', 'Kufri', 'Mashobra', 'Solan', 'Chail', 'Narkanda', 'Kasauli', 'Manali', 'Kullu', 'Mandi', 'Dharamshala', 'Dalhousie', 'Chandigarh', 'Other']
 export const igHandle = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '')
@@ -164,6 +165,7 @@ function ProfileStep({ email }: { email: string }) {
   const [busy, setBusy] = useState(false)
   const [step, setStep] = useState('')
   const preparing = reelsPending(reels)
+  const videos = useVideoUploads()
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => { setF((o) => ({ ...o, [k]: v })); setErrs((o) => ({ ...o, [k]: '', form: '' })) }
   const digits = (v: string) => v.replace(/\D/g, '').slice(0, 10)
   const preview = photo ? URL.createObjectURL(photo) : ''
@@ -279,9 +281,9 @@ function ProfileStep({ email }: { email: string }) {
               <textarea value={f.bio} onChange={(e) => set('bio', e.target.value)} maxLength={600} className="field !min-h-36" placeholder="e.g. Trained in Hindustani classical for 6 years. I perform Bollywood and Sufi at hotels in Shimla." aria-invalid={!!errs.bio} />
             </Field>
           </Block>
-          <Block icon={<Clapperboard size={20} />} title="Your videos" sub="Optional. Shown like Reels on your page">
+          {videos && <Block icon={<Clapperboard size={20} />} title="Your videos" sub="Optional. Shown like Reels on your page">
             <ReelsInput value={reels} onChange={setReels} />
-          </Block>
+          </Block>}
           </div>
         </div>
 

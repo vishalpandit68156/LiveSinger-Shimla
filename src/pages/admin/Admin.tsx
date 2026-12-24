@@ -10,6 +10,7 @@ import { completion } from '../../lib/completion'
 import { repo, type AdminSinger } from '../../lib/repo'
 import { Link, navigate, paths } from '../../lib/router'
 import { Seo } from '../../lib/seo'
+import { useVideoUploads } from '../../lib/useVideoUploads'
 import { NeedLogin } from '../dashboard/Dashboard'
 
 const ago = (iso: string) => {
@@ -88,7 +89,7 @@ function DeleteSingerSheet({ singer: s, onClose, onDeleted }: { singer: Singer; 
 }
 
 function SingerRow({ singer: s, priv, onDelete }: Rows[number] & { onDelete?: () => void }) {
-  const { pct } = completion(s, priv)
+  const { pct } = completion(s, priv, useVideoUploads())
   return (
     <Link to={paths.adminSinger(s.id)} className="flex min-h-[72px] items-center gap-3 px-4 py-3 hover:bg-soft">
       <Photo src={s.avatar} alt="" name={s.stageName} className="size-12 shrink-0 rounded-full" />
@@ -181,6 +182,7 @@ const TEMPLATE = { approval: 'Approval email', contract: 'Artist contract email'
 
 export function AdminSingerDetail({ id }: { id: string }) {
   const [d, setD] = useState<AdminSinger | null | undefined>(undefined)
+  const videos = useVideoUploads()
   const [sheet, setSheet] = useState<null | 'reject' | 'approve' | 'suspend'>(null)
   const [deleting, setDeleting] = useState(false)
   const [note, setNote] = useState('')
@@ -190,7 +192,7 @@ export function AdminSingerDetail({ id }: { id: string }) {
   if (d === undefined) return <Shell title="Singer"><p className="muted">Loading…</p></Shell>
   if (!d) return <Shell title="Singer"><p className="muted">Singer not found.</p></Shell>
   const { singer: s, priv: p, emails } = d
-  const { pct, sections } = completion(s, p)
+  const { pct, sections } = completion(s, p, videos)
   const act = async (status: SingerStatus) => { setBusy(true); await repo.setStatus(s.id, status, note.trim()); setBusy(false); setSheet(null); setNote(''); load() }
   const Row = ({ k, v }: { k: string; v: ReactNode }) => <div className="flex justify-between gap-4 py-2.5 text-[15px]"><dt className="shrink-0 muted">{k}</dt><dd className="text-right font-medium">{v || <span className="muted">Not added</span>}</dd></div>
 
