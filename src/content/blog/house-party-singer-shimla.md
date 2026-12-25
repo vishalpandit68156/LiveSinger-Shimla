@@ -78,6 +78,6 @@ If you run a villa or homestay, live music can be an extra you offer to groups. 
 2. Pick a package and date, and send a request. Mention that it is a home, the guest count, the floor and how far the parking is.
 3. Pay a 30% advance to lock the date. The rest is paid after the show.
 
-Every singer is checked by our team before their profile goes live, which matters even more when someone is coming to your home. For other party ideas, read [how to book a singer for a party in Shimla](/blog/book-singer-for-party-shimla). Hosting at a house or farm near Solan instead? See our guide to a [live singer in Solan and Barog](/blog/live-singer-solan-barog).
+Every singer is checked by our team before their profile goes live, which matters even more when someone is coming to your home. Staying in a hotel instead? Read about a [singer for a room party](/blog/room-party-singer-shimla). For other party ideas, read [how to book a singer for a party in Shimla](/blog/book-singer-for-party-shimla). Hosting at a house or farm near Solan instead? See our guide to a [live singer in Solan and Barog](/blog/live-singer-solan-barog).
 
 Do you sing at private parties? [Register as a singer](/join) and let hosts in Shimla find you.
