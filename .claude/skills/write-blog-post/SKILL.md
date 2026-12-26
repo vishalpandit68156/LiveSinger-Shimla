@@ -55,4 +55,7 @@ whatsapp: <message typed in for the reader; | starts a new line>
 ```
 The page then shows the video with a WhatsApp button under it and again at the end, and adds VideoObject data for Google.
 
+To embed someone else's YouTube video (never download and re-upload it), put `!youtube[Caption with the channel name](video-id)` on its own line.
+When an older post gets a real update, add `updated: <YYYY-MM-DD>` to its front matter and keep `date`.
+
 To show more videos in the same post, put each on its own line between paragraphs: `!video[Caption](<name> 464x832 24)` (size, then seconds).

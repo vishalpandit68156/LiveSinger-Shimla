@@ -1,37 +1,47 @@
 ---
-title: Shimla Winter Carnival 2026 Singers: Lineup, Dates and Live Music
-description: Which singers will perform at Shimla Winter Carnival 2026? Latest lineup status, dates (25 to 31 December), who sang in past years, and how to book a live singer.
+title: Shimla Winter Carnival 2026 Singers: Full List, Dates and Video
+description: Shimla Winter Carnival 2026 singers list by date, 25 to 31 December: Kulwinder Billa, Amrit Maan, Akhil and more. Watch the video and plan your evening.
 date: 2026-12-04
-keywords: Shimla Winter Carnival 2026 singers, Shimla Winter Carnival 2026, Shimla winter carnival singers list, live singer Shimla, live music Shimla, New Year party singer Shimla
+updated: 2026-12-26
+keywords: Shimla Winter Carnival 2026 singers, Shimla Winter Carnival 2026, Shimla winter carnival singers list, Shimla carnival video, live singer Shimla, live music Shimla, New Year party singer Shimla
 ---
-Every December, thousands of people search for one question: **which singers are coming to Shimla Winter Carnival 2026?** The carnival on the Ridge and Mall Road has become one of the biggest live music weeks in Himachal, with Bollywood, Punjabi and Pahari singers performing in the open air between Christmas and New Year.
+The **Shimla Winter Carnival 2026 singers** list is out, and the carnival is on right now. It opened on the Ridge on 25 December with a cultural parade and a maha nati danced by about 250 women, and Punjabi singer Kulwinder Billa sang on the first star night. The music runs every evening until 31 December.
 
-Here is what is confirmed so far, what happened in past years, and how hotels, families and party planners can enjoy live music in Shimla during carnival week.
+Here is the video, the full date-wise singer list, the timings, and how hotels and families can book their own live music this week.
 
-## Shimla Winter Carnival 2026 singers: is the lineup announced?
+## Shimla Winter Carnival 2026 video
 
-**Not yet.** As of 4 December 2026, the Shimla Municipal Corporation has not announced the names of the singers for this year's carnival. Any list of 2026 singers you see on social media is a rumour until the corporation or a major newspaper confirms it.
+!youtube[Grand opening of Shimla Winter Carnival 2026. Video: DD News Himachal on YouTube](FntM169FqIc)
 
-What local news has reported so far:
+Want to see more? This is the long recording of the first cultural night on the Ridge.
 
-- In November 2026, Shimla Mayor Surender Chauhan said Himachali and hill artists will get priority and more stage time this year, and that Bollywood and Punjabi artists may also be invited.
-- Amar Ujala reported that the corporation is arranging funds before it finalises the star night and other programmes.
+!youtube[First cultural night, 25 December 2026. Video: Shimla Winter Carnival channel on YouTube](bqUbAagfE30)
 
-We will update this post when the official singer list is announced.
+## Shimla Winter Carnival 2026 singers list by date
 
-## Shimla Winter Carnival 2026 dates and venues
+This is the star night line-up reported by ETV Bharat on 25 and 26 December 2026:
 
-According to Amar Ujala and Himachal Dastak reports from November and December 2026, the carnival is planned from **25 to 31 December 2026**. Some older travel sites still show 24 December to 1 January, so check the final schedule closer to the date.
+- **25 December (Friday):** Kulwinder Billa
+- **26 December (Saturday):** Amrit Maan
+- **27 December (Sunday):** Akhil and Firdaus The Band
+- **28 December (Monday):** Baabarr Mudacer and Laman The Band
+- **29 December (Tuesday):** Shahid Mallya and Abhigya The Band
+- **30 December (Wednesday):** Simar Kaur and Kuldeep Sharma
+- **31 December (Thursday, New Year's Eve):** Vicky Chauhan and the police band Harmony of the Pines
 
-Venues reported so far:
+Line-ups can change at short notice, so check the day's schedule before you go.
 
-- **The Ridge and Mall Road:** the main stage, stalls and evening shows
-- **Sanjauli Ground and SPM Ground, Sanjauli:** cultural programmes and stalls
-- **Kasumpti:** stalls at the SDA Complex parking area
-- **Rani Jhansi Park:** activities for children and women
-- **Padmdev Complex rooftop**, opposite the Gaiety Theatre
+### Himachali singers at the carnival
+Himachali artists sing on the Ridge before the star performer each evening. The 18 local artists shortlisted include **Mohan Chauhan**, **Ajay Tomar**, **Hemant Sharma**, **Arun Justa**, **Titu Raizada**, **Dalip Sirmauri** and **Roshni Thakur**. Indian Idol fame **Ankush Bhardwaj** sang on the opening night.
 
-Entry to the carnival has been free in past years.
+## Timings and venues
+
+- **The Ridge, from 5 pm:** Himachali artists
+- **The Ridge, after 8 pm:** star night singers
+- **Gaiety Theatre, from 11 am:** Voice of Shimla, Miss Shimla, a children's fashion show, mushaira and plays
+- **The Ridge and Mall Road:** more than 80 stalls with local products and food
+
+The programmes planned earlier at Sanjauli and Kasumpti have been cancelled, so head to the Ridge. Entry to the evening shows has been free in past years.
 
 ## Who sang at Shimla Winter Carnival in past years?
 
@@ -50,7 +60,7 @@ The pattern is clear: one or two big Bollywood or Punjabi names for the opening 
 1. **Reach the Ridge early.** Evening shows draw big crowds, especially on the opening night and around New Year's Eve.
 2. **Dress for the cold.** Night temperatures in late December can drop close to zero, and snow is possible.
 3. **Park outside the core area.** Vehicle entry near the Mall is restricted, so plan to walk.
-4. **Check the daily schedule.** Artists are usually announced day by day closer to the event.
+4. **Check the daily schedule.** Timings and artists can change on the day.
 
 ## Want live music at your hotel or party during carnival week?
 
@@ -62,7 +72,7 @@ This is the perfect time to book your own **live singer in Shimla**:
 - **New Year's Eve parties:** a singer or band for your countdown. Read our [New Year party in Shimla guide](/blog/new-year-party-shimla-live-singer).
 - **Families and groups:** a private Sufi, Bollywood or Pahari evening at your villa or homestay.
 
-Local singers get booked fast in late December, so do not leave it to the last week. A solo acoustic singer for a 2 hour slot starts around ₹8,000, and New Year's Eve rates are higher. See our [live singer price guide](/blog/live-singer-shimla-price-guide) for details.
+Local singers get booked fast in the last week of December, so message us as early as you can. A solo acoustic singer for a 2 hour slot starts around ₹8,000, and New Year's Eve rates are higher. See our [live singer price guide](/blog/live-singer-shimla-price-guide) for details.
 
 ## Book a live singer with LiveSinger Shimla
 
