@@ -5,6 +5,7 @@
 //   description: Meta description, 140-160 characters
 //   date: 2026-11-26
 //   keywords: live singer Shimla, singer live show
+//   updated: 2026-12-26   (only when an older post gets a real update; shown to readers and moves the post up the list)
 //   ---
 // A post about a video adds these (files go in public/videos/<video>.mp4 + <video>.jpg for the cover picture):
 //   video: file name without extension
@@ -13,12 +14,13 @@
 //   videoTitle: What the video shows (caption, and the name Google shows)
 //   whatsapp: Message that is typed in when a reader taps the WhatsApp button (| starts a new line)
 // More videos can go between the paragraphs, each on its own line: !video[Caption](file-name 464x832 24)  (size, then seconds)
+// Someone else's YouTube video goes on its own line too: !youtube[Caption with credit](video-id)
 // Add a file, run the build, and the post gets its own pre-rendered page, a card on /blog and a sitemap entry.
 import { toHref } from './router'
 
 export interface PostVideo { src: string; poster: string; width: number; height: number; seconds: number; title: string; whatsapp: string }
 export interface Clip { src: string; poster: string; width: number; height: number; seconds: number; title: string }
-export interface Post { slug: string; title: string; description: string; date: string; keywords: string[]; body: string; readMins: number; video?: PostVideo; clips: Clip[] }
+export interface Post { slug: string; title: string; description: string; date: string; updated?: string; keywords: string[]; body: string; readMins: number; video?: PostVideo; clips: Clip[] }
 
 const files = import.meta.glob('../content/blog/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
@@ -41,14 +43,14 @@ function parse(file: string, raw: string): Post {
   return {
     slug, body,
     clips: body.split('\n').map(parseClip).filter((c): c is Clip => !!c),
-    title: meta.title || slug, description: meta.description || '', date: meta.date || '',
+    title: meta.title || slug, description: meta.description || '', date: meta.date || '', updated: meta.updated || undefined,
     keywords: (meta.keywords || '').split(',').map((k) => k.trim()).filter(Boolean),
     readMins: Math.max(1, Math.round(body.split(/\s+/).length / 200)),
     video: meta.video ? { src: `/videos/${meta.video}.mp4`, poster: `/videos/${meta.video}.jpg`, width, height, seconds: Number(meta.videoSeconds) || 0, title: meta.videoTitle || meta.title, whatsapp: (meta.whatsapp || 'Hi, I want to book a live singer in Shimla.').replace(/\s*\|/g, '\n') } : undefined,
   }
 }
 
-export const POSTS: Post[] = Object.entries(files).map(([f, raw]) => parse(f, raw)).sort((a, b) => b.date.localeCompare(a.date))
+export const POSTS: Post[] = Object.entries(files).map(([f, raw]) => parse(f, raw)).sort((a, b) => (b.updated ?? b.date).localeCompare(a.updated ?? a.date))
 
 // Formatted by hand so the pre-rendered HTML and the browser always match (no locale differences).
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -68,6 +70,11 @@ function inline(s: string) {
 const clipHtml = (c: Clip) =>
   `<figure class="my-6"><video src="${c.src}" poster="${c.poster}" width="${c.width}" height="${c.height}" controls playsinline preload="none" aria-label="${esc(c.title).replace(/"/g, '&quot;')}" class="mx-auto block h-auto max-h-[70svh] w-auto max-w-full rounded-2xl bg-ink" style="aspect-ratio:${c.width} / ${c.height}"></video><figcaption class="mt-3 text-center text-sm muted">${esc(c.title)}</figcaption></figure>`
 
+// YouTube's own player, so the views and credit stay with the channel. It loads only when the reader scrolls near it.
+const YOUTUBE = /^!youtube\[([^\]]+)\]\(([\w-]{11})\)$/
+const youtubeHtml = (title: string, id: string) =>
+  `<figure class="my-6"><iframe src="https://www.youtube.com/embed/${id}?playsinline=1&amp;rel=0" title="${esc(title).replace(/"/g, '&quot;')}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="block aspect-video w-full rounded-2xl border-0 bg-ink"></iframe><figcaption class="mt-3 text-center text-sm muted">${esc(title)}</figcaption></figure>`
+
 export function markdownToHtml(md: string) {
   const out: string[] = []
   // A heading line is always its own block, even without a blank line after it.
@@ -77,6 +84,8 @@ export function markdownToHtml(md: string) {
     if (!lines[0]) continue
     const clip = lines.length === 1 && parseClip(lines[0])
     if (clip) { out.push(clipHtml(clip)); continue }
+    const yt = lines.length === 1 && lines[0].trim().match(YOUTUBE)
+    if (yt) { out.push(youtubeHtml(yt[1], yt[2])); continue }
     const h = lines[0].match(/^(#{2,3})\s+(.*)$/)
     if (h && lines.length === 1) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue }
     if (lines.every((l) => /^[-*]\s+/.test(l))) { out.push(`<ul>${lines.map((l) => `<li>${inline(l.replace(/^[-*]\s+/, ''))}</li>`).join('')}</ul>`); continue }

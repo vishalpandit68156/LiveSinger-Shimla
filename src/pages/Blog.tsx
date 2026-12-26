@@ -33,7 +33,7 @@ function PostCard({ p }: { p: Post }) {
 
 const Meta = ({ p }: { p: Post }) => (
   <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] muted">
-    <span className="inline-flex items-center gap-1.5"><Calendar size={14} /> <time dateTime={p.date}>{formatDate(p.date)}</time></span>
+    <span className="inline-flex items-center gap-1.5"><Calendar size={14} /> <span>{p.updated && 'Updated '}<time dateTime={p.updated ?? p.date}>{formatDate(p.updated ?? p.date)}</time></span></span>
     <span className="inline-flex items-center gap-1.5"><Clock size={14} /> {p.readMins} min read</span>
   </p>
 )
@@ -69,7 +69,7 @@ export function BlogPost({ slug }: { slug: string }) {
   if (!p) return <NotFound />
   const url = SITE_URL + paths.post(p.slug)
   const ld = {
-    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.date,
+    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date,
     mainEntityOfPage: url, url, keywords: p.keywords.join(', '), inLanguage: 'en-IN',
     author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL }, publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
   }
